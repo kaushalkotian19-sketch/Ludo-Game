@@ -1,0 +1,2957 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>TallyPrime &amp; Excel PC Simulator</title>
+  <style>
+    /* =====================================================================
+       1. BASE RESET & SYSTEM TYPOGRAPHY (ZERO EXTERNAL DEPENDENCIES)
+       ===================================================================== */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    :root {
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+
+      /* TallyPrime Authentic Palette */
+      --tally-blue-dark: #163d73;
+      --tally-blue: #1e5299;
+      --tally-blue-light: #d7ebf9;
+      --tally-bg: #f3faf5;
+      --tally-surface: #ffffff;
+      --tally-yellow: #ffe26a;
+      --tally-sidebar-bg: #e6f2fa;
+      --tally-border: #b8d1e5;
+      --tally-text: #102438;
+      --tally-muted: #4b6580;
+
+      /* MS Excel Authentic Palette */
+      --excel-green-dark: #0c5e31;
+      --excel-green: #107c41;
+      --excel-ribbon: #f3f2f1;
+      --excel-border: #d1d5db;
+      --excel-header-bg: #f8f9fa;
+      --excel-select: #107c41;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      font-family: var(--font-sans);
+      background: #0f172a;
+      color: #1e293b;
+      overflow: hidden;
+    }
+
+    button, input, select {
+      font-family: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    /* =====================================================================
+       2. TOP GLOBAL MODE SWITCHER BAR
+       ===================================================================== */
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      height: 100dvh;
+      width: 100%;
+      overflow: hidden;
+    }
+
+    .global-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 10px;
+      background: #0b1220;
+      color: #f8fafc;
+      border-bottom: 1px solid #1e293b;
+      flex-shrink: 0;
+      z-index: 30;
+    }
+
+    .brand-block {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .brand-title {
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .rotate-tip {
+      display: none;
+      font-size: 10px;
+      padding: 2px 6px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.16);
+      color: #7dd3fc;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      white-space: nowrap;
+    }
+
+    @media (max-width: 580px) and (orientation: portrait) {
+      .rotate-tip {
+        display: inline-flex;
+        align-items: center;
+        gap: 3px;
+      }
+      .brand-title {
+        display: none;
+      }
+    }
+
+    .mode-switcher {
+      display: inline-flex;
+      background: #1e293b;
+      border-radius: 8px;
+      padding: 2px;
+      border: 1px solid #334155;
+      flex-shrink: 0;
+    }
+
+    .mode-btn {
+      border: none;
+      background: transparent;
+      color: #cbd5e1;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 5px 11px;
+      border-radius: 6px;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .mode-btn.active-tally {
+      background: #1e5299;
+      color: #ffffff;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+    }
+
+    .mode-btn.active-excel {
+      background: #107c41;
+      color: #ffffff;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+    }
+
+    .global-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .progress-pill {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 6px;
+      background: rgba(16, 185, 129, 0.16);
+      color: #6ee7b7;
+      border: 1px solid rgba(16, 185, 129, 0.35);
+    }
+
+    .icon-btn {
+      border: 1px solid #334155;
+      background: #1e293b;
+      color: #cbd5e1;
+      border-radius: 6px;
+      padding: 4px 8px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    .icon-btn:active {
+      transform: scale(0.96);
+    }
+
+    /* =====================================================================
+       3. SIMULATOR PANES & COLLAPSIBLE PRACTICE TASK BAR
+       ===================================================================== */
+    .sim-pane {
+      display: none;
+      flex: 1 1 0;
+      min-height: 0;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .sim-pane.active {
+      display: flex;
+    }
+
+    .task-bar {
+      background: #fffbeb;
+      border-bottom: 1px solid #fcd34d;
+      color: #451a03;
+      padding: 7px 10px;
+      flex-shrink: 0;
+      font-size: 12px;
+    }
+
+    .task-bar-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .task-bar-title {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 700;
+      font-size: 12px;
+      min-width: 0;
+    }
+
+    .task-badge {
+      background: #d97706;
+      color: #ffffff;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 4px;
+      white-space: nowrap;
+    }
+
+    .task-badge.done {
+      background: #059669;
+    }
+
+    .task-controls {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .task-mini-btn {
+      border: 1px solid #d97706;
+      background: #ffffff;
+      color: #92400e;
+      border-radius: 5px;
+      padding: 3px 7px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .task-mini-btn:active {
+      background: #fef3c7;
+    }
+
+    .task-body {
+      margin-top: 6px;
+      line-height: 1.4;
+    }
+
+    .task-body.collapsed {
+      display: none;
+    }
+
+    .task-hint-box {
+      display: none;
+      margin-top: 5px;
+      padding: 5px 8px;
+      background: #fef3c7;
+      border-left: 3px solid #d97706;
+      border-radius: 4px;
+      font-size: 11px;
+      color: #78350f;
+      font-family: var(--font-mono);
+    }
+
+    .task-hint-box.visible {
+      display: block;
+    }
+
+    /* =====================================================================
+       4. TALLYPRIME DESKTOP SIMULATOR STYLES
+       ===================================================================== */
+    .tally-top-blue {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: linear-gradient(180deg, #215aa5 0%, #17417a 100%);
+      color: #ffffff;
+      padding: 5px 10px;
+      font-size: 11px;
+      flex-shrink: 0;
+      gap: 8px;
+      overflow-x: auto;
+    }
+
+    .tally-logo {
+      font-weight: 800;
+      font-size: 13px;
+      letter-spacing: 0.01em;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+    }
+
+    .tally-edu-tag {
+      background: #ffe26a;
+      color: #163d73;
+      font-size: 9px;
+      font-weight: 800;
+      padding: 1px 5px;
+      border-radius: 3px;
+    }
+
+    .tally-top-menus {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+
+    .tally-top-menu-btn {
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      color: #ffffff;
+      border-radius: 4px;
+      padding: 3px 7px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    .tally-top-menu-btn u {
+      text-decoration: underline;
+      color: #ffe26a;
+    }
+
+    .tally-subbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--tally-blue-light);
+      border-bottom: 1px solid var(--tally-border);
+      padding: 4px 10px;
+      font-size: 11px;
+      color: var(--tally-text);
+      font-weight: 700;
+      flex-shrink: 0;
+      gap: 8px;
+    }
+
+    .tally-body-wrap {
+      display: flex;
+      flex: 1 1 0;
+      min-height: 0;
+      background: var(--tally-bg);
+      overflow: hidden;
+    }
+
+    .tally-workspace {
+      flex: 1 1 0;
+      min-width: 0;
+      overflow-y: auto;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Classic Right-Hand Function Key Sidebar */
+    .tally-fkey-sidebar {
+      width: 118px;
+      background: var(--tally-sidebar-bg);
+      border-left: 1px solid var(--tally-border);
+      padding: 5px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      overflow-y: auto;
+      flex-shrink: 0;
+    }
+
+    @media (max-width: 520px) {
+      .tally-fkey-sidebar {
+        width: 86px;
+        padding: 4px;
+      }
+    }
+
+    .fkey-btn {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      width: 100%;
+      padding: 6px 5px;
+      background: #ffffff;
+      border: 1px solid #a9c6de;
+      border-radius: 4px;
+      text-align: left;
+      font-size: 11px;
+      color: #102438;
+      font-weight: 600;
+      line-height: 1.15;
+    }
+
+    .fkey-btn:active, .fkey-btn.active-fkey {
+      background: var(--tally-yellow);
+      border-color: #c28e00;
+    }
+
+    .fkey-key {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 800;
+      color: #1e5299;
+      flex-shrink: 0;
+    }
+
+    .fkey-sep {
+      height: 1px;
+      background: #bfd5e8;
+      margin: 2px 0;
+    }
+
+    .fkey-accept {
+      background: #dcfce7;
+      border-color: #16a34a;
+      color: #14532d;
+    }
+
+    .fkey-esc {
+      background: #fee2e2;
+      border-color: #ef4444;
+      color: #7f1d1d;
+    }
+
+    /* Gateway of Tally Menu */
+    .gateway-layout {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      max-width: 760px;
+      width: 100%;
+      margin: auto;
+    }
+
+    @media (max-width: 640px) {
+      .gateway-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .gateway-info-box {
+      background: #ffffff;
+      border: 1px solid var(--tally-border);
+      border-radius: 6px;
+      padding: 12px;
+      font-size: 12px;
+      color: var(--tally-text);
+    }
+
+    .gateway-info-box h3 {
+      margin: 0 0 8px 0;
+      font-size: 12px;
+      color: var(--tally-blue);
+      border-bottom: 1px solid #e2edf6;
+      padding-bottom: 5px;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .gateway-stat-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 4px 0;
+      font-size: 12px;
+    }
+
+    .gateway-menu-box {
+      background: #ffffff;
+      border: 1px solid #8bb4d9;
+      border-radius: 6px;
+      overflow: hidden;
+      box-shadow: 0 4px 14px rgba(22, 61, 115, 0.08);
+    }
+
+    .gateway-menu-title {
+      background: var(--tally-blue);
+      color: #ffffff;
+      text-align: center;
+      padding: 8px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .gateway-section-lbl {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: #5b7896;
+      padding: 8px 14px 3px 14px;
+      letter-spacing: 0.05em;
+    }
+
+    .gateway-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      border: none;
+      background: transparent;
+      padding: 9px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      color: #102438;
+      text-align: left;
+    }
+
+    .gateway-item:hover, .gateway-item.selected {
+      background: var(--tally-yellow);
+      color: #000000;
+    }
+
+    .gateway-hotkey {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      color: #1e5299;
+    }
+
+    /* Voucher Creation Screen */
+    .voucher-card {
+      background: #ffffff;
+      border: 1px solid var(--tally-border);
+      border-radius: 6px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .voucher-ribbon {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 7px 12px;
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 700;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .vch-contra   { background: #00695c; }
+    .vch-payment  { background: #1565c0; }
+    .vch-receipt  { background: #2e7d32; }
+    .vch-journal  { background: #6a1b9a; }
+    .vch-sales    { background: #b71c1c; }
+    .vch-purchase { background: #d84315; }
+
+    .vch-mode-pill {
+      background: rgba(255, 255, 255, 0.22);
+      padding: 2px 7px;
+      border-radius: 4px;
+      font-size: 10px;
+      font-weight: 700;
+    }
+
+    .vch-party-row {
+      display: none;
+      padding: 8px 10px;
+      background: #f8fbfe;
+      border-bottom: 1px solid #d7e6f2;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+      font-size: 12px;
+    }
+
+    .vch-party-row.visible {
+      display: flex;
+    }
+
+    .vch-table-wrap {
+      overflow-x: auto;
+    }
+
+    .vch-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+
+    .vch-table th {
+      background: #eef6fc;
+      color: #1e3a5f;
+      font-weight: 700;
+      text-align: left;
+      padding: 6px 8px;
+      border-bottom: 1px solid var(--tally-border);
+      font-size: 11px;
+    }
+
+    .vch-table td {
+      padding: 6px;
+      border-bottom: 1px solid #e6eff6;
+      vertical-align: middle;
+    }
+
+    .vch-drcr-select {
+      width: 54px;
+      padding: 6px 4px;
+      border: 1px solid #a9c6de;
+      border-radius: 4px;
+      font-weight: 700;
+      font-size: 12px;
+      background: #f8fbfe;
+      color: #102438;
+    }
+
+    .vch-ledger-btn {
+      width: 100%;
+      min-width: 135px;
+      text-align: left;
+      padding: 6px 8px;
+      border: 1px solid #a9c6de;
+      border-radius: 4px;
+      background: #ffffff;
+      color: #102438;
+      font-size: 12px;
+      font-weight: 600;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .vch-ledger-btn.placeholder {
+      color: #64748b;
+      font-weight: 400;
+    }
+
+    .vch-amt-input {
+      width: 88px;
+      padding: 6px;
+      border: 1px solid #a9c6de;
+      border-radius: 4px;
+      text-align: right;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      color: #0f172a;
+    }
+
+    .vch-amt-input:disabled {
+      background: #f1f5f9;
+      color: #94a3b8;
+      border-color: #e2e8f0;
+    }
+
+    .vch-del-btn {
+      border: none;
+      background: #fee2e2;
+      color: #b91c1c;
+      border-radius: 4px;
+      width: 24px;
+      height: 24px;
+      font-weight: 800;
+      font-size: 12px;
+    }
+
+    .vch-actions-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 7px 10px;
+      background: #f8fbfe;
+      border-bottom: 1px solid #e2edf6;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .vch-add-row-btn {
+      border: 1px dashed #1e5299;
+      background: #eef6fc;
+      color: #1e5299;
+      padding: 5px 10px;
+      border-radius: 5px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .vch-totals {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .bal-ok { color: #15803d; }
+    .bal-err { color: #b91c1c; }
+
+    .vch-footer {
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .vch-narration {
+      width: 100%;
+      padding: 7px 9px;
+      border: 1px solid #a9c6de;
+      border-radius: 4px;
+      font-size: 12px;
+    }
+
+    .vch-submit-row {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    .tally-accept-btn {
+      background: #15803d;
+      color: #ffffff;
+      border: none;
+      padding: 8px 16px;
+      border-radius: 5px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .tally-secondary-btn {
+      background: #e2e8f0;
+      color: #1e293b;
+      border: none;
+      padding: 8px 12px;
+      border-radius: 5px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    /* Day Book & Trial Balance Tables */
+    .report-table {
+      width: 100%;
+      border-collapse: collapse;
+      background: #ffffff;
+      border: 1px solid var(--tally-border);
+      font-size: 12px;
+    }
+
+    .report-table th {
+      background: #dceef8;
+      color: #102438;
+      padding: 7px 8px;
+      text-align: left;
+      border-bottom: 1px solid var(--tally-border);
+      font-size: 11px;
+    }
+
+    .report-table td {
+      padding: 7px 8px;
+      border-bottom: 1px solid #e6eff6;
+    }
+
+    .report-table tr.clickable:hover {
+      background: var(--tally-yellow);
+      cursor: pointer;
+    }
+
+    .text-right { text-align: right !important; }
+    .mono { font-family: var(--font-mono); }
+
+    /* =====================================================================
+       5. MS EXCEL DESKTOP SIMULATOR STYLES
+       ===================================================================== */
+    .excel-top-green {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: linear-gradient(180deg, #138a49 0%, #0e6b37 100%);
+      color: #ffffff;
+      padding: 5px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .excel-ribbon {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      background: var(--excel-ribbon);
+      border-bottom: 1px solid var(--excel-border);
+      padding: 4px 8px;
+      font-size: 11px;
+      flex-shrink: 0;
+      overflow-x: auto;
+    }
+
+    .ribbon-group {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+    }
+
+    .ribbon-btn {
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #1e293b;
+      border-radius: 4px;
+      padding: 3px 8px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    .ribbon-btn.active {
+      background: #dcfce7;
+      border-color: #107c41;
+      color: #0c5e31;
+    }
+
+    .excel-formula-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: #ffffff;
+      border-bottom: 1px solid var(--excel-border);
+      padding: 5px 8px;
+      flex-shrink: 0;
+    }
+
+    .name-box {
+      width: 48px;
+      text-align: center;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 800;
+      color: #0c5e31;
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      border-radius: 4px;
+      padding: 5px 4px;
+      flex-shrink: 0;
+    }
+
+    .fx-badge {
+      font-family: var(--font-mono);
+      font-style: italic;
+      font-weight: 800;
+      font-size: 13px;
+      color: #107c41;
+      padding: 0 3px;
+      flex-shrink: 0;
+    }
+
+    .fx-input {
+      flex: 1 1 0;
+      min-width: 0;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      padding: 5px 8px;
+      border: 1px solid #94a3b8;
+      border-radius: 4px;
+      color: #0f172a;
+      background: #ffffff;
+    }
+
+    .fx-input:focus {
+      outline: none;
+      border-color: #107c41;
+      box-shadow: 0 0 0 2px rgba(16, 124, 65, 0.18);
+    }
+
+    .fx-enter-btn {
+      background: #107c41;
+      color: #ffffff;
+      border: none;
+      border-radius: 4px;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    /* One-Tap Mobile Formula Helper Strip */
+    .excel-helper-strip {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      padding: 5px 8px;
+      background: #eef7f1;
+      border-bottom: 1px solid #c6e2cf;
+      overflow-x: auto;
+      flex-shrink: 0;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .helper-chip {
+      border: 1px solid #99cfb0;
+      background: #ffffff;
+      color: #0c5e31;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 5px 8px;
+      border-radius: 5px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .helper-chip:active {
+      background: #107c41;
+      color: #ffffff;
+    }
+
+    .helper-chip.fn-chip {
+      background: #dcfce7;
+      border-color: #107c41;
+    }
+
+    .excel-grid-container {
+      flex: 1 1 0;
+      min-height: 0;
+      overflow: auto;
+      background: #ffffff;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .excel-table {
+      border-collapse: collapse;
+      width: max-content;
+      min-width: 100%;
+      font-size: 12px;
+      table-layout: fixed;
+    }
+
+    .excel-table th {
+      background: var(--excel-header-bg);
+      color: #334155;
+      font-weight: 700;
+      text-align: center;
+      border: 1px solid #cbd5e1;
+      padding: 5px 6px;
+      position: sticky;
+      top: 0;
+      z-index: 5;
+      user-select: none;
+    }
+
+    .excel-table th.row-hdr {
+      position: sticky;
+      left: 0;
+      z-index: 6;
+      width: 34px;
+      background: #f1f5f9;
+      color: #475569;
+      font-family: var(--font-mono);
+      font-size: 11px;
+    }
+
+    .excel-table th.corner-hdr {
+      position: sticky;
+      top: 0;
+      left: 0;
+      z-index: 10;
+      width: 34px;
+    }
+
+    .excel-table td {
+      border: 1px solid #d1d5db;
+      padding: 6px 7px;
+      height: 30px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      color: #0f172a;
+      cursor: cell;
+      position: relative;
+    }
+
+    .excel-table td.hdr-cell {
+      background: #e8f5ee;
+      font-weight: 700;
+      color: #0c5e31;
+    }
+
+    .excel-table td.num-cell {
+      text-align: right;
+      font-family: var(--font-mono);
+    }
+
+    .excel-table td.target-cell {
+      background: #fefce8;
+    }
+
+    .excel-table td.selected-cell {
+      outline: 2px solid var(--excel-select);
+      outline-offset: -2px;
+      background: #ecfdf5 !important;
+      z-index: 3;
+    }
+
+    .excel-table td.error-cell {
+      color: #dc2626;
+      font-weight: 700;
+      font-family: var(--font-mono);
+    }
+
+    .excel-sheet-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #f3f2f1;
+      border-top: 1px solid #cbd5e1;
+      padding: 4px 10px;
+      font-size: 11px;
+      color: #475569;
+      flex-shrink: 0;
+    }
+
+    .sheet-tab {
+      background: #ffffff;
+      color: #107c41;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-bottom: 2px solid #107c41;
+      border-radius: 3px 3px 0 0;
+    }
+
+    /* =====================================================================
+       6. MODALS & TOAST NOTIFICATION (NO alert() OR confirm())
+       ===================================================================== */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.72);
+      z-index: 60;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      background: #ffffff;
+      border-radius: 8px;
+      width: 100%;
+      max-width: 400px;
+      max-height: 85vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.4);
+      border: 1px solid #94a3b8;
+    }
+
+    .modal-header {
+      background: var(--tally-blue);
+      color: #ffffff;
+      padding: 10px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .modal-close {
+      background: transparent;
+      border: none;
+      color: #ffffff;
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .modal-body {
+      padding: 12px 14px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      font-size: 13px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      color: #334155;
+      margin-bottom: 4px;
+    }
+
+    .form-input {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid #94a3b8;
+      border-radius: 5px;
+      font-size: 13px;
+    }
+
+    .ledger-list {
+      max-height: 260px;
+      overflow-y: auto;
+      border: 1px solid #cbd5e1;
+      border-radius: 5px;
+    }
+
+    .ledger-opt {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      width: 100%;
+      border: none;
+      border-bottom: 1px solid #f1f5f9;
+      background: #ffffff;
+      padding: 9px 10px;
+      text-align: left;
+      font-size: 12px;
+      font-weight: 600;
+      color: #0f172a;
+    }
+
+    .ledger-opt:hover, .ledger-opt:active {
+      background: var(--tally-yellow);
+    }
+
+    .ledger-grp-tag {
+      font-size: 10px;
+      color: #64748b;
+      font-weight: 500;
+    }
+
+    .toast-box {
+      position: fixed;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%) translateY(24px);
+      background: #0f172a;
+      color: #ffffff;
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+      border: 1px solid #334155;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+      z-index: 80;
+      max-width: 92vw;
+      text-align: center;
+    }
+
+    .toast-box.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .toast-box.success {
+      background: #065f46;
+      border-color: #10b981;
+    }
+
+    .toast-box.error {
+      background: #991b1b;
+      border-color: #f87171;
+    }
+  </style>
+</head>
+<body>
+<div class="app-shell">
+
+  <!-- =================================================================== -->
+  <!-- TOP GLOBAL MODE SWITCHER                                            -->
+  <!-- =================================================================== -->
+  <header class="global-topbar">
+    <div class="brand-block">
+      <span class="brand-title">PC Accounting Simulator</span>
+      <span class="rotate-tip">↻ Rotate for PC feel</span>
+    </div>
+
+    <div class="mode-switcher" role="tablist">
+      <button id="btnModeTally" class="mode-btn active-tally" onclick="switchAppMode('tally')">TallyPrime</button>
+      <button id="btnModeExcel" class="mode-btn" onclick="switchAppMode('excel')">MS Excel</button>
+    </div>
+
+    <div class="global-right">
+      <span id="globalProgressPill" class="progress-pill">0/12 Done</span>
+      <button class="icon-btn" onclick="openResetModal()" title="Reset All Progress">Reset</button>
+    </div>
+  </header>
+
+  <!-- =================================================================== -->
+  <!-- PANE 1: TALLYPRIME DESKTOP SIMULATOR                                -->
+  <!-- =================================================================== -->
+  <section id="tally-pane" class="sim-pane active">
+    <!-- TallyPrime Authentic Deep Blue Bar -->
+    <div class="tally-top-blue">
+      <div class="tally-logo">
+        TallyPrime <span class="tally-edu-tag">EDU</span>
+      </div>
+      <div class="tally-top-menus">
+        <button class="tally-top-menu-btn" onclick="showToast('Active Company: Mayyar Infra &amp; Trading Co. (Mangaluru)')"><u>K</u>: Company</button>
+        <button class="tally-top-menu-btn" onclick="openTallyScreen('daybook')"><u>Y</u>: Data</button>
+        <button class="tally-top-menu-btn" onclick="openTallyScreen('trial')"><u>G</u>: Go To (Alt+G)</button>
+      </div>
+    </div>
+
+    <!-- TallyPrime Sub-Header Bar -->
+    <div class="tally-subbar">
+      <span id="tallyScreenTitle">Gateway of Tally</span>
+      <span id="tallyDateDisplay" class="mono">25-Nov-2026</span>
+    </div>
+
+    <!-- Collapsible Guided Practice Task Bar (Tally) -->
+    <div class="task-bar">
+      <div class="task-bar-header">
+        <div class="task-bar-title">
+          <span id="tallyTaskBadge" class="task-badge">Task 1/6</span>
+          <span id="tallyTaskShortTitle">F4 Contra Entry</span>
+        </div>
+        <div class="task-controls">
+          <button class="task-mini-btn" onclick="toggleTallyHint()">Hint</button>
+          <button class="task-mini-btn" onclick="changeTallyTask(-1)">◀</button>
+          <button class="task-mini-btn" onclick="changeTallyTask(1)">▶</button>
+          <button id="tallyTaskCollapseBtn" class="task-mini-btn" onclick="toggleTaskBody('tally')">Hide</button>
+        </div>
+      </div>
+      <div id="tallyTaskBody" class="task-body">
+        <div id="tallyTaskPrompt"></div>
+        <div id="tallyTaskHint" class="task-hint-box"></div>
+      </div>
+    </div>
+
+    <!-- TallyPrime Main Split: Left Workspace + Right Function Key Sidebar -->
+    <div class="tally-body-wrap">
+      <div id="tallyWorkspace" class="tally-workspace">
+        <!-- Rendered dynamically by JS (Gateway / Vouchers / Day Book / Trial Balance) -->
+      </div>
+
+      <!-- Classic Right-Hand Function Key Sidebar -->
+      <aside class="tally-fkey-sidebar" aria-label="Tally Function Keys">
+        <button class="fkey-btn" onclick="openDateModal()"><span class="fkey-key">F2</span> Date</button>
+        <div class="fkey-sep"></div>
+        <button id="fk-F4" class="fkey-btn" onclick="openVoucherType('Contra')"><span class="fkey-key">F4</span> Contra</button>
+        <button id="fk-F5" class="fkey-btn" onclick="openVoucherType('Payment')"><span class="fkey-key">F5</span> Payment</button>
+        <button id="fk-F6" class="fkey-btn" onclick="openVoucherType('Receipt')"><span class="fkey-key">F6</span> Receipt</button>
+        <button id="fk-F7" class="fkey-btn" onclick="openVoucherType('Journal')"><span class="fkey-key">F7</span> Journal</button>
+        <button id="fk-F8" class="fkey-btn" onclick="openVoucherType('Sales')"><span class="fkey-key">F8</span> Sales</button>
+        <button id="fk-F9" class="fkey-btn" onclick="openVoucherType('Purchase')"><span class="fkey-key">F9</span> Purchase</button>
+        <div class="fkey-sep"></div>
+        <button class="fkey-btn" onclick="toggleVoucherMode()"><span class="fkey-key">^H</span> Mode</button>
+        <button class="fkey-btn" onclick="openCreateLedgerModal()"><span class="fkey-key">Alt+C</span> Ledger</button>
+        <div class="fkey-sep"></div>
+        <button class="fkey-btn fkey-accept" onclick="acceptCurrentVoucher()"><span class="fkey-key">^A</span> Accept</button>
+        <button class="fkey-btn fkey-esc" onclick="openTallyScreen('gateway')"><span class="fkey-key">Esc</span> Gateway</button>
+      </aside>
+    </div>
+  </section>
+
+  <!-- =================================================================== -->
+  <!-- PANE 2: MS EXCEL DESKTOP SIMULATOR                                  -->
+  <!-- =================================================================== -->
+  <section id="excel-pane" class="sim-pane">
+    <!-- Excel Green Header Bar -->
+    <div class="excel-top-green">
+      <span>📗 Mangalore_Accounts.xlsx — Excel</span>
+      <span class="mono" style="font-size: 11px; opacity: 0.9;">AutoSave: ON</span>
+    </div>
+
+    <!-- Compact Ribbon -->
+    <div class="excel-ribbon">
+      <div class="ribbon-group">
+        <span style="font-weight: 700; color: #107c41;">Home</span>
+        <button class="ribbon-btn" onclick="clearSelectedExcelCell()">Clear Cell</button>
+        <button id="btnToggleFormulas" class="ribbon-btn" onclick="toggleShowFormulas()">Show Formulas</button>
+      </div>
+      <div class="ribbon-group">
+        <button class="ribbon-btn" onclick="resetExcelGridOnly()">Reset Sheet</button>
+      </div>
+    </div>
+
+    <!-- Collapsible Guided Practice Task Bar (Excel) -->
+    <div class="task-bar">
+      <div class="task-bar-header">
+        <div class="task-bar-title">
+          <span id="excelTaskBadge" class="task-badge">Task 1/6</span>
+          <span id="excelTaskShortTitle">GST 18% Formula</span>
+        </div>
+        <div class="task-controls">
+          <button class="task-mini-btn" onclick="toggleExcelHint()">Show Hint</button>
+          <button class="task-mini-btn" onclick="changeExcelTask(-1)">◀</button>
+          <button class="task-mini-btn" onclick="changeExcelTask(1)">▶</button>
+          <button id="excelTaskCollapseBtn" class="task-mini-btn" onclick="toggleTaskBody('excel')">Hide</button>
+        </div>
+      </div>
+      <div id="excelTaskBody" class="task-body">
+        <div id="excelTaskPrompt"></div>
+        <div id="excelTaskHint" class="task-hint-box"></div>
+      </div>
+    </div>
+
+    <!-- Cell Name Box + fx Formula Bar -->
+    <div class="excel-formula-bar">
+      <div id="excelNameBox" class="name-box">E2</div>
+      <span class="fx-badge">fx</span>
+      <input id="excelFormulaInput" class="fx-input" type="text" autocomplete="off" spellcheck="false" placeholder="Type formula (e.g. =D2*18%) or tap helper below" />
+      <button class="fx-enter-btn" onclick="commitExcelFormula()" title="Apply Formula (Enter)">✓</button>
+    </div>
+
+    <!-- One-Tap Mobile Formula Helper Strip -->
+    <div class="excel-helper-strip" aria-label="One-tap formula helper">
+      <button class="helper-chip" onclick="insertFormulaToken('=')">=</button>
+      <button class="helper-chip" onclick="insertFormulaToken('(')">(</button>
+      <button class="helper-chip" onclick="insertFormulaToken(')')">)</button>
+      <button class="helper-chip" onclick="insertFormulaToken(':')">:</button>
+      <button class="helper-chip" onclick="insertFormulaToken(',')">,</button>
+      <button class="helper-chip" onclick="insertFormulaToken('&quot;')">"</button>
+      <button class="helper-chip" onclick="insertFormulaToken('*')">*</button>
+      <button class="helper-chip" onclick="insertFormulaToken('+')">+</button>
+      <button class="helper-chip" onclick="insertFormulaToken('%')">%</button>
+      <button class="helper-chip fn-chip" onclick="insertFormulaToken('SUM(')">SUM(</button>
+      <button class="helper-chip fn-chip" onclick="insertFormulaToken('SUMIF(')">SUMIF(</button>
+      <button class="helper-chip fn-chip" onclick="insertFormulaToken('COUNTIF(')">COUNTIF(</button>
+      <button class="helper-chip fn-chip" onclick="insertFormulaToken('IF(')">IF(</button>
+      <button class="helper-chip fn-chip" onclick="insertFormulaToken('VLOOKUP(')">VLOOKUP(</button>
+      <button class="helper-chip" onclick="backspaceFormulaToken()">⌫</button>
+      <button class="helper-chip fn-chip" onclick="commitExcelFormula()">Enter ✓</button>
+    </div>
+
+    <!-- Live Spreadsheet Grid (Columns A-G, Rows 1-12) -->
+    <div class="excel-grid-container">
+      <table id="excelGridTable" class="excel-table">
+        <!-- Populated dynamically by JS -->
+      </table>
+    </div>
+
+    <!-- Excel Bottom Sheet Status Bar -->
+    <div class="excel-sheet-bar">
+      <span class="sheet-tab">Mangalore_Ledger</span>
+      <span id="excelStatusText" class="mono">Ready • Tap any cell to edit</span>
+    </div>
+  </section>
+
+</div>
+
+<!-- ===================================================================== -->
+<!-- MODAL 1: SEARCHABLE LEDGER PICKER (TALLY LIST OF LEDGER ACCOUNTS)     -->
+<!-- ===================================================================== -->
+<div id="ledgerPickerModal" class="modal-backdrop">
+  <div class="modal-card">
+    <div class="modal-header">
+      <span>List of Ledger Accounts</span>
+      <button class="modal-close" onclick="closeModal('ledgerPickerModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <input id="ledgerSearchInput" class="form-input" type="text" placeholder="Search ledger (e.g. HDFC, Rent, CGST)..." oninput="renderLedgerPickerList()" />
+      <div id="ledgerPickerList" class="ledger-list"></div>
+      <button class="tally-secondary-btn" onclick="closeModal('ledgerPickerModal'); openCreateLedgerModal();">+ Alt+C: Create New Ledger</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===================================================================== -->
+<!-- MODAL 2: ALT+C CREATE LEDGER                                          -->
+<!-- ===================================================================== -->
+<div id="createLedgerModal" class="modal-backdrop">
+  <div class="modal-card">
+    <div class="modal-header">
+      <span>Ledger Creation (Secondary - Alt+C)</span>
+      <button class="modal-close" onclick="closeModal('createLedgerModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div>
+        <label class="form-label" for="newLedgerName">Ledger Name</label>
+        <input id="newLedgerName" class="form-input" type="text" placeholder="e.g. Electricity Charges / Canara Bank" />
+      </div>
+      <div>
+        <label class="form-label" for="newLedgerGroup">Under (Group)</label>
+        <select id="newLedgerGroup" class="form-input">
+          <option value="Indirect Expenses">Indirect Expenses</option>
+          <option value="Direct Expenses">Direct Expenses</option>
+          <option value="Sundry Creditors">Sundry Creditors</option>
+          <option value="Sundry Debtors">Sundry Debtors</option>
+          <option value="Bank Accounts">Bank Accounts</option>
+          <option value="Cash-in-Hand">Cash-in-Hand</option>
+          <option value="Duties & Taxes">Duties &amp; Taxes</option>
+          <option value="Sales Accounts">Sales Accounts</option>
+          <option value="Purchase Accounts">Purchase Accounts</option>
+        </select>
+      </div>
+      <div style="display: flex; justify-content: flex-end; gap: 8px; margin-top: 4px;">
+        <button class="tally-secondary-btn" onclick="closeModal('createLedgerModal')">Cancel</button>
+        <button class="tally-accept-btn" onclick="saveNewLedger()">Accept (Save)</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===================================================================== -->
+<!-- MODAL 3: F2 CHANGE VOUCHER DATE                                       -->
+<!-- ===================================================================== -->
+<div id="dateModal" class="modal-backdrop">
+  <div class="modal-card">
+    <div class="modal-header">
+      <span>Voucher Date (F2)</span>
+      <button class="modal-close" onclick="closeModal('dateModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div>
+        <label class="form-label" for="voucherDateInput">Current Working Date</label>
+        <input id="voucherDateInput" class="form-input mono" type="text" value="25-Nov-2026" />
+      </div>
+      <div style="display: flex; justify-content: flex-end; gap: 8px;">
+        <button class="tally-secondary-btn" onclick="closeModal('dateModal')">Cancel</button>
+        <button class="tally-accept-btn" onclick="saveVoucherDate()">Update Date</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===================================================================== -->
+<!-- MODAL 4: RESET CONFIRMATION (NO confirm())                            -->
+<!-- ===================================================================== -->
+<div id="resetModal" class="modal-backdrop">
+  <div class="modal-card">
+    <div class="modal-header" style="background: #991b1b;">
+      <span>Reset Simulator Data?</span>
+      <button class="modal-close" onclick="closeModal('resetModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <p style="margin: 0; color: #334155; line-height: 1.45;">
+        This will clear all completed Tally &amp; Excel tasks, your saved Day Book vouchers, custom ledgers, and reset the Excel sheet to default.
+      </p>
+      <div style="display: flex; justify-content: flex-end; gap: 8px; margin-top: 6px;">
+        <button class="tally-secondary-btn" onclick="closeModal('resetModal')">Cancel</button>
+        <button class="tally-accept-btn" style="background: #dc2626;" onclick="confirmFullReset()">Reset Everything</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Toast Feedback Banner -->
+<div id="toastBox" class="toast-box"></div>
+
+<script>
+  'use strict';
+
+  /* =========================================================================
+     1. DEFAULT DATA & STATE MANAGEMENT (PERSISTENT LOCALSTORAGE)
+     ========================================================================= */
+  const STORAGE_KEY = 'tally_excel_pc_sim_v1';
+
+  const DEFAULT_LEDGERS = [
+    { name: 'Cash', group: 'Cash-in-Hand' },
+    { name: 'HDFC Bank', group: 'Bank Accounts' },
+    { name: 'Office Rent', group: 'Indirect Expenses' },
+    { name: 'Salary', group: 'Indirect Expenses' },
+    { name: 'Mangalore Steel Traders', group: 'Sundry Creditors' },
+    { name: 'ABC Infra Clients', group: 'Sundry Debtors' },
+    { name: 'Purchase A/c', group: 'Purchase Accounts' },
+    { name: 'Sales A/c', group: 'Sales Accounts' },
+    { name: 'Input CGST 9%', group: 'Duties & Taxes' },
+    { name: 'Input SGST 9%', group: 'Duties & Taxes' },
+    { name: 'Output CGST 9%', group: 'Duties & Taxes' },
+    { name: 'Output SGST 9%', group: 'Duties & Taxes' },
+    { name: 'TDS Payable 194C', group: 'Duties & Taxes' },
+    { name: 'Contractor Charges', group: 'Direct Expenses' }
+  ];
+
+  const TALLY_TASKS = [
+    {
+      id: 't1',
+      shortTitle: 'F4 Contra — Cash Deposit',
+      prompt: 'Deposit ₹20,000 Cash into HDFC Bank. Select F4: Contra, Debit HDFC Bank (20000) and Credit Cash (20000), then tap Accept (Ctrl+A).',
+      hint: 'Key: F4 (Contra) | Dr: HDFC Bank = 20000 | Cr: Cash = 20000',
+      expectedType: 'Contra',
+      expectedDr: [{ ledger: 'HDFC Bank', amount: 20000 }],
+      expectedCr: [{ ledger: 'Cash', amount: 20000 }]
+    },
+    {
+      id: 't2',
+      shortTitle: 'F5 Payment — Office Rent',
+      prompt: 'Pay monthly Office Rent of ₹15,000 via HDFC Bank. Use F5: Payment, Debit Office Rent (15000), Credit HDFC Bank (15000).',
+      hint: 'Key: F5 (Payment) | Dr: Office Rent = 15000 | Cr: HDFC Bank = 15000',
+      expectedType: 'Payment',
+      expectedDr: [{ ledger: 'Office Rent', amount: 15000 }],
+      expectedCr: [{ ledger: 'HDFC Bank', amount: 15000 }]
+    },
+    {
+      id: 't3',
+      shortTitle: 'F6 Receipt — Client Collection',
+      prompt: 'Received ₹50,000 into HDFC Bank from ABC Infra Clients against pending invoice. Use F6: Receipt.',
+      hint: 'Key: F6 (Receipt) | Dr: HDFC Bank = 50000 | Cr: ABC Infra Clients = 50000',
+      expectedType: 'Receipt',
+      expectedDr: [{ ledger: 'HDFC Bank', amount: 50000 }],
+      expectedCr: [{ ledger: 'ABC Infra Clients', amount: 50000 }]
+    },
+    {
+      id: 't4',
+      shortTitle: 'F7 Journal — TDS 194C Deduction',
+      prompt: 'Pass a Journal entry for Contractor Charges of ₹40,000 with 2% TDS (₹800) to TDS Payable 194C and balance ₹39,200 payable to Mangalore Steel Traders.',
+      hint: 'Key: F7 (Journal) | Dr: Contractor Charges = 40000 | Cr: TDS Payable 194C = 800 & Cr: Mangalore Steel Traders = 39200 (Use "+ Add Row")',
+      expectedType: 'Journal',
+      expectedDr: [{ ledger: 'Contractor Charges', amount: 40000 }],
+      expectedCr: [
+        { ledger: 'TDS Payable 194C', amount: 800 },
+        { ledger: 'Mangalore Steel Traders', amount: 39200 }
+      ]
+    },
+    {
+      id: 't5',
+      shortTitle: 'F8 Sales — Invoice with 18% GST',
+      prompt: 'Raise a Sales invoice to ABC Infra Clients for ₹1,00,000 + Output CGST 9% (₹9,000) + Output SGST 9% (₹9,000). Total Debit = ₹1,18,000.',
+      hint: 'Key: F8 (Sales) | Dr: ABC Infra Clients = 118000 | Cr: Sales A/c = 100000, Output CGST 9% = 9000, Output SGST 9% = 9000 (Works in As Voucher or Accounting Invoice mode!)',
+      expectedType: 'Sales',
+      expectedDr: [{ ledger: 'ABC Infra Clients', amount: 118000 }],
+      expectedCr: [
+        { ledger: 'Sales A/c', amount: 100000 },
+        { ledger: 'Output CGST 9%', amount: 9000 },
+        { ledger: 'Output SGST 9%', amount: 9000 }
+      ]
+    },
+    {
+      id: 't6',
+      shortTitle: 'F9 Purchase — Vendor Bill with 18% GST',
+      prompt: 'Record Purchase bill from Mangalore Steel Traders for ₹50,000 + Input CGST 9% (₹4,500) + Input SGST 9% (₹4,500). Total Credit = ₹59,000.',
+      hint: 'Key: F9 (Purchase) | Dr: Purchase A/c = 50000, Input CGST 9% = 4500, Input SGST 9% = 4500 | Cr: Mangalore Steel Traders = 59000',
+      expectedType: 'Purchase',
+      expectedDr: [
+        { ledger: 'Purchase A/c', amount: 50000 },
+        { ledger: 'Input CGST 9%', amount: 4500 },
+        { ledger: 'Input SGST 9%', amount: 4500 }
+      ],
+      expectedCr: [{ ledger: 'Mangalore Steel Traders', amount: 59000 }]
+    }
+  ];
+
+  const EXCEL_COLS = ['A', 'B', 'C', 'D', 'E', 'F', 'G'];
+  const EXCEL_ROWS = 12;
+
+  function getDefaultExcelCells() {
+    return {
+      A1: 'Bill No', B1: 'Vendor', C1: 'Category', D1: 'Taxable Amt', E1: 'GST 18%', F1: 'Total', G1: 'Status',
+      A2: '101', B2: 'Bejai Office Rent', C2: 'Rent', D2: '15000', E2: '', F2: '', G2: 'Paid',
+      A3: '102', B3: 'ACC Cement Mlr', C3: 'Material', D3: '35000', E3: '=D3*18%', F3: '=D3+E3', G3: 'Pending',
+      A4: '103', B4: 'Bunder Godown', C4: 'Rent', D4: '10000', E4: '=D4*18%', F4: '=D4+E4', G4: 'Paid',
+      A5: '104', B5: 'Mangalore Steel', C5: 'Material', D5: '40000', E5: '=D5*18%', F5: '=D5+E5', G5: 'Pending',
+      A6: '105', B6: 'KPTCL Power', C6: 'Utility', D6: '5000', E6: '=D6*18%', F6: '=D6+E6', G6: 'Pending',
+      A7: '106', B7: 'Coastal Freight', C7: 'Transport', D7: '45000', E7: '=D7*18%', F7: '=D7+E7', G7: 'Paid',
+      C9: 'Total Taxable ->', D9: '',
+      C10: 'Rent Total ->', D10: '',
+      C11: 'Pending Bills ->', D11: '',
+      C12: 'Bill 104 Amt ->', D12: ''
+    };
+  }
+
+  const EXCEL_TASKS = [
+    {
+      id: 'e1',
+      targetCell: 'E2',
+      shortTitle: 'GST 18% Formula in E2',
+      prompt: 'Tap cell E2 and write a formula to calculate 18% GST on Bill 101 Taxable Amount (D2).',
+      hint: 'Select E2 and enter: =D2*18%  (or =D2*0.18)',
+      expectedValue: 2700,
+      mustBeFormula: true
+    },
+    {
+      id: 'e2',
+      targetCell: 'F2',
+      shortTitle: 'Row Total Formula in F2',
+      prompt: 'Tap cell F2 and calculate the Total Invoice Amount for Bill 101 (Taxable D2 + GST E2).',
+      hint: 'Select F2 and enter: =D2+E2  (or =D2*1.18)',
+      expectedValue: 17700,
+      mustBeFormula: true
+    },
+    {
+      id: 'e3',
+      targetCell: 'D9',
+      shortTitle: 'SUM Column Total in D9',
+      prompt: 'Tap cell D9 and use SUM to total all Taxable Amounts from D2 to D7.',
+      hint: 'Select D9 and enter: =SUM(D2:D7)',
+      expectedValue: 150000,
+      mustBeFormula: true,
+      requiredFn: 'SUM'
+    },
+    {
+      id: 'e4',
+      targetCell: 'D10',
+      shortTitle: 'SUMIF for "Rent" in D10',
+      prompt: 'Tap cell D10 and use SUMIF to total Taxable Amounts ONLY where Category (C2:C7) is "Rent".',
+      hint: 'Select D10 and enter: =SUMIF(C2:C7,"Rent",D2:D7)',
+      expectedValue: 25000,
+      mustBeFormula: true,
+      requiredFn: 'SUMIF'
+    },
+    {
+      id: 'e5',
+      targetCell: 'D11',
+      shortTitle: 'COUNTIF for "Pending" in D11',
+      prompt: 'Tap cell D11 and use COUNTIF to count how many bills have Status "Pending" in G2:G7.',
+      hint: 'Select D11 and enter: =COUNTIF(G2:G7,"Pending")',
+      expectedValue: 3,
+      mustBeFormula: true,
+      requiredFn: 'COUNTIF'
+    },
+    {
+      id: 'e6',
+      targetCell: 'D12',
+      shortTitle: 'VLOOKUP Bill 104 in D12',
+      prompt: 'Tap cell D12 and use VLOOKUP to find Bill No 104 in A2:G7 and return its Taxable Amt (Column 4, exact match).',
+      hint: 'Select D12 and enter: =VLOOKUP(104,A2:G7,4,FALSE)',
+      expectedValue: 40000,
+      mustBeFormula: true,
+      requiredFn: 'VLOOKUP'
+    }
+  ];
+
+  let state = {
+    mode: 'tally',
+    tallyDate: '25-Nov-2026',
+    tallyScreen: 'gateway', // gateway | voucher | daybook | trial
+    voucherType: 'Payment',
+    voucherMode: 'As Voucher', // 'As Voucher' | 'Accounting Invoice'
+    ledgers: JSON.parse(JSON.stringify(DEFAULT_LEDGERS)),
+    vouchers: [],
+    tallyCompleted: [],
+    tallyTaskIdx: 0,
+    excelCells: getDefaultExcelCells(),
+    excelSelected: 'E2',
+    excelShowFormulas: false,
+    excelCompleted: [],
+    excelTaskIdx: 0
+  };
+
+  // Working voucher rows in memory
+  let vchRows = [
+    { drcr: 'Dr', ledger: '', amount: '' },
+    { drcr: 'Cr', ledger: '', amount: '' }
+  ];
+  let vchPartyLedger = '';
+  let vchNarration = '';
+  let activeLedgerPickerTarget = null; // { kind: 'row', index } | { kind: 'party' }
+  let expandedDayBookId = null;
+
+  function loadState() {
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        state = {
+          ...state,
+          ...parsed,
+          ledgers: Array.isArray(parsed.ledgers) && parsed.ledgers.length ? parsed.ledgers : JSON.parse(JSON.stringify(DEFAULT_LEDGERS)),
+          excelCells: parsed.excelCells ? { ...getDefaultExcelCells(), ...parsed.excelCells } : getDefaultExcelCells()
+        };
+      }
+    } catch (e) {
+      // Fallback safely if localStorage is blocked
+    }
+  }
+
+  function saveState() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch (e) {
+      // Ignore storage quota errors
+    }
+    updateGlobalProgress();
+  }
+
+  function updateGlobalProgress() {
+    const done = state.tallyCompleted.length + state.excelCompleted.length;
+    document.getElementById('globalProgressPill').textContent = `${done}/12 Done`;
+  }
+
+  /* =========================================================================
+     2. UI HELPERS: TOASTS, MODALS, MODE SWITCHER
+     ========================================================================= */
+  let toastTimer = null;
+  function showToast(msg, type = '') {
+    const el = document.getElementById('toastBox');
+    el.textContent = msg;
+    el.className = 'toast-box show' + (type ? ' ' + type : '');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => {
+      el.classList.remove('show');
+    }, 2800);
+  }
+
+  function openModal(id) {
+    document.getElementById(id).classList.add('open');
+  }
+
+  function closeModal(id) {
+    document.getElementById(id).classList.remove('open');
+  }
+
+  function switchAppMode(mode) {
+    state.mode = mode;
+    document.getElementById('tally-pane').classList.toggle('active', mode === 'tally');
+    document.getElementById('excel-pane').classList.toggle('active', mode === 'excel');
+
+    const btnT = document.getElementById('btnModeTally');
+    const btnE = document.getElementById('btnModeExcel');
+    btnT.className = 'mode-btn' + (mode === 'tally' ? ' active-tally' : '');
+    btnE.className = 'mode-btn' + (mode === 'excel' ? ' active-excel' : '');
+
+    if (mode === 'excel') {
+      renderExcelGrid();
+      renderExcelTaskBar();
+    } else {
+      renderTallyWorkspace();
+      renderTallyTaskBar();
+    }
+    saveState();
+  }
+
+  function toggleTaskBody(which) {
+    const body = document.getElementById(which + 'TaskBody');
+    const btn = document.getElementById(which + 'TaskCollapseBtn');
+    const collapsed = body.classList.toggle('collapsed');
+    btn.textContent = collapsed ? 'Show' : 'Hide';
+  }
+
+  /* =========================================================================
+     3. TALLYPRIME SIMULATOR ENGINE
+     ========================================================================= */
+  function renderTallyTaskBar() {
+    const task = TALLY_TASKS[state.tallyTaskIdx];
+    const isDone = state.tallyCompleted.includes(task.id);
+    const badge = document.getElementById('tallyTaskBadge');
+    badge.textContent = isDone ? `✓ Task ${state.tallyTaskIdx + 1}/6` : `Task ${state.tallyTaskIdx + 1}/6`;
+    badge.className = 'task-badge' + (isDone ? ' done' : '');
+    document.getElementById('tallyTaskShortTitle').textContent = task.shortTitle;
+    document.getElementById('tallyTaskPrompt').textContent = task.prompt;
+    const hintEl = document.getElementById('tallyTaskHint');
+    hintEl.textContent = task.hint;
+    hintEl.classList.remove('visible');
+  }
+
+  function toggleTallyHint() {
+    document.getElementById('tallyTaskHint').classList.toggle('visible');
+  }
+
+  function changeTallyTask(delta) {
+    state.tallyTaskIdx = (state.tallyTaskIdx + delta + TALLY_TASKS.length) % TALLY_TASKS.length;
+    renderTallyTaskBar();
+    saveState();
+  }
+
+  function highlightActiveFkey() {
+    const map = { Contra: 'fk-F4', Payment: 'fk-F5', Receipt: 'fk-F6', Journal: 'fk-F7', Sales: 'fk-F8', Purchase: 'fk-F9' };
+    Object.values(map).forEach(id => {
+      const btn = document.getElementById(id);
+      if (btn) btn.classList.remove('active-fkey');
+    });
+    if (state.tallyScreen === 'voucher' && map[state.voucherType]) {
+      document.getElementById(map[state.voucherType]).classList.add('active-fkey');
+    }
+  }
+
+  function openTallyScreen(screen) {
+    state.tallyScreen = screen;
+    const titles = {
+      gateway: 'Gateway of Tally',
+      voucher: 'Accounting Voucher Creation',
+      daybook: 'Day Book (All Saved Vouchers)',
+      trial: 'Trial Balance / Ledger Summary'
+    };
+    document.getElementById('tallyScreenTitle').textContent = titles[screen] || 'Gateway of Tally';
+    document.getElementById('tallyDateDisplay').textContent = state.tallyDate;
+    highlightActiveFkey();
+    renderTallyWorkspace();
+    saveState();
+  }
+
+  function openVoucherType(vType) {
+    state.voucherType = vType;
+    state.tallyScreen = 'voucher';
+    // Reset working rows cleanly for new voucher type
+    if (vType === 'Sales' || vType === 'Purchase') {
+      vchRows = [
+        { drcr: 'Dr', ledger: '', amount: '' },
+        { drcr: 'Cr', ledger: '', amount: '' }
+      ];
+    } else {
+      state.voucherMode = 'As Voucher';
+      vchRows = [
+        { drcr: 'Dr', ledger: '', amount: '' },
+        { drcr: 'Cr', ledger: '', amount: '' }
+      ];
+    }
+    vchPartyLedger = '';
+    vchNarration = '';
+    openTallyScreen('voucher');
+  }
+
+  function toggleVoucherMode() {
+    if (state.tallyScreen !== 'voucher') {
+      openVoucherType('Sales');
+    }
+    if (state.voucherType !== 'Sales' && state.voucherType !== 'Purchase') {
+      showToast('Ctrl+H Accounting Invoice mode is for Sales (F8) & Purchase (F9). Switching to Sales...', '');
+      state.voucherType = 'Sales';
+    }
+    state.voucherMode = state.voucherMode === 'As Voucher' ? 'Accounting Invoice' : 'As Voucher';
+    vchPartyLedger = '';
+    vchRows = [
+      { drcr: state.voucherType === 'Sales' ? 'Cr' : 'Dr', ledger: '', amount: '' }
+    ];
+    showToast(`Mode switched to: ${state.voucherMode}`, '');
+    renderTallyWorkspace();
+    saveState();
+  }
+
+  function renderTallyWorkspace() {
+    const ws = document.getElementById('tallyWorkspace');
+    if (state.tallyScreen === 'gateway') {
+      ws.innerHTML = buildGatewayHTML();
+    } else if (state.tallyScreen === 'voucher') {
+      ws.innerHTML = buildVoucherHTML();
+    } else if (state.tallyScreen === 'daybook') {
+      ws.innerHTML = buildDayBookHTML();
+    } else if (state.tallyScreen === 'trial') {
+      ws.innerHTML = buildTrialBalanceHTML();
+    }
+  }
+
+  function buildGatewayHTML() {
+    const lastVch = state.vouchers.length ? state.vouchers[state.vouchers.length - 1].date : 'No Vouchers Entered';
+    return `
+      <div class="gateway-layout">
+        <div class="gateway-info-box">
+          <h3>Active Company</h3>
+          <div style="font-size:14px; font-weight:800; color:#163d73; margin-bottom:6px;">
+            Mayyar Infra &amp; Trading Co.
+          </div>
+          <div style="font-size:11px; color:#4b6580; margin-bottom:10px;">
+            Bejai, Mangaluru — Karnataka (GSTIN: 29AABCM1234F1Z5)
+          </div>
+          <div class="gateway-stat-row"><span>Current Period:</span><strong>1-Apr-2026 to 31-Mar-2027</strong></div>
+          <div class="gateway-stat-row"><span>Current Date:</span><strong class="mono">${escapeHtml(state.tallyDate)}</strong></div>
+          <div class="gateway-stat-row"><span>Date of Last Entry:</span><strong class="mono">${escapeHtml(lastVch)}</strong></div>
+          <div class="gateway-stat-row"><span>Saved Vouchers:</span><strong class="mono">${state.vouchers.length}</strong></div>
+          <div class="gateway-stat-row"><span>Total Ledgers:</span><strong class="mono">${state.ledgers.length}</strong></div>
+        </div>
+
+        <div class="gateway-menu-box">
+          <div class="gateway-menu-title">Gateway of Tally</div>
+          <div class="gateway-section-lbl">Masters</div>
+          <button class="gateway-item" onclick="openCreateLedgerModal()">
+            <span>Create Ledger</span><span class="gateway-hotkey">Alt+C</span>
+          </button>
+
+          <div class="gateway-section-lbl">Transactions</div>
+          <button class="gateway-item selected" onclick="openVoucherType(state.voucherType || 'Payment')">
+            <span><u>V</u>ouchers</span><span class="gateway-hotkey">V</span>
+          </button>
+          <button class="gateway-item" onclick="openTallyScreen('daybook')">
+            <span>Day Boo<u>k</u></span><span class="gateway-hotkey">K</span>
+          </button>
+
+          <div class="gateway-section-lbl">Reports</div>
+          <button class="gateway-item" onclick="openTallyScreen('trial')">
+            <span><u>T</u>rial Balance / Ledgers</span><span class="gateway-hotkey">T</span>
+          </button>
+        </div>
+      </div>
+    `;
+  }
+
+  function buildVoucherHTML() {
+    const vType = state.voucherType;
+    const ribbonClass = 'vch-' + vType.toLowerCase();
+    const nextNo = state.vouchers.filter(v => v.type === vType).length + 1;
+    const isInvoiceMode = state.voucherMode === 'Accounting Invoice' && (vType === 'Sales' || vType === 'Purchase');
+
+    let rowsHtml = '';
+    let totalDr = 0;
+    let totalCr = 0;
+
+    if (isInvoiceMode) {
+      // Accounting Invoice Mode: Party A/c on top, Particulars rows below
+      vchRows.forEach((row, idx) => {
+        const amt = parseFloat(row.amount) || 0;
+        if (vType === 'Sales') totalCr += amt;
+        else totalDr += amt;
+
+        rowsHtml += `
+          <tr>
+            <td style="width:48px; font-weight:700; color:#475569;">${idx + 1}</td>
+            <td>
+              <button type="button" class="vch-ledger-btn ${row.ledger ? '' : 'placeholder'}" onclick="openLedgerPicker('row', ${idx})">
+                <span>${row.ledger ? escapeHtml(row.ledger) : 'Tap to select Ledger (Sales / GST)...'}</span>
+                <span>▾</span>
+              </button>
+            </td>
+            <td class="text-right">
+              <input type="number" class="vch-amt-input" value="${escapeHtml(row.amount)}" placeholder="0" oninput="updateVchRow(${idx}, 'amount', this.value)" />
+            </td>
+            <td style="width:30px; text-align:center;">
+              ${vchRows.length > 1 ? `<button type="button" class="vch-del-btn" onclick="removeVchRow(${idx})">×</button>` : ''}
+            </td>
+          </tr>
+        `;
+      });
+      if (vType === 'Sales') totalDr = totalCr;
+      else totalCr = totalDr;
+    } else {
+      // Classic As Voucher Mode (Dr / Cr rows)
+      vchRows.forEach((row, idx) => {
+        const amt = parseFloat(row.amount) || 0;
+        if (row.drcr === 'Dr') totalDr += amt;
+        else totalCr += amt;
+
+        rowsHtml += `
+          <tr>
+            <td>
+              <select class="vch-drcr-select" onchange="updateVchRow(${idx}, 'drcr', this.value)">
+                <option value="Dr" ${row.drcr === 'Dr' ? 'selected' : ''}>Dr</option>
+                <option value="Cr" ${row.drcr === 'Cr' ? 'selected' : ''}>Cr</option>
+              </select>
+            </td>
+            <td>
+              <button type="button" class="vch-ledger-btn ${row.ledger ? '' : 'placeholder'}" onclick="openLedgerPicker('row', ${idx})">
+                <span>${row.ledger ? escapeHtml(row.ledger) : 'Tap to select Ledger...'}</span>
+                <span>▾</span>
+              </button>
+            </td>
+            <td class="text-right">
+              <input type="number" class="vch-amt-input" value="${row.drcr === 'Dr' ? escapeHtml(row.amount) : ''}" placeholder="0" ${row.drcr !== 'Dr' ? 'disabled' : ''} oninput="updateVchRow(${idx}, 'amount', this.value)" />
+            </td>
+            <td class="text-right">
+              <input type="number" class="vch-amt-input" value="${row.drcr === 'Cr' ? escapeHtml(row.amount) : ''}" placeholder="0" ${row.drcr !== 'Cr' ? 'disabled' : ''} oninput="updateVchRow(${idx}, 'amount', this.value)" />
+            </td>
+            <td style="width:30px; text-align:center;">
+              ${vchRows.length > 2 ? `<button type="button" class="vch-del-btn" onclick="removeVchRow(${idx})">×</button>` : ''}
+            </td>
+          </tr>
+        `;
+      });
+    }
+
+    const diff = Math.abs(totalDr - totalCr);
+    const isBalanced = totalDr > 0 && diff < 0.01;
+    const balanceHtml = isBalanced
+      ? `<span class="bal-ok">Balanced ✓</span>`
+      : `<span class="bal-err">Diff: ₹${formatNum(diff)}</span>`;
+
+    return `
+      <div class="voucher-card">
+        <div class="voucher-ribbon ${ribbonClass}">
+          <div>${vType} &nbsp;<span style="opacity:0.85; font-weight:600;">No. ${nextNo}</span></div>
+          <div style="display:flex; align-items:center; gap:6px;">
+            <span class="vch-mode-pill">${state.voucherMode}</span>
+            <span class="mono">${escapeHtml(state.tallyDate)}</span>
+          </div>
+        </div>
+
+        <div class="vch-party-row ${isInvoiceMode ? 'visible' : ''}">
+          <strong style="color:#163d73;">Party A/c Name (${vType === 'Sales' ? 'Dr' : 'Cr'}):</strong>
+          <button type="button" class="vch-ledger-btn ${vchPartyLedger ? '' : 'placeholder'}" style="max-width:260px;" onclick="openLedgerPicker('party', -1)">
+            <span>${vchPartyLedger ? escapeHtml(vchPartyLedger) : 'Select Customer / Supplier Ledger...'}</span>
+            <span>▾</span>
+          </button>
+        </div>
+
+        <div class="vch-table-wrap">
+          <table class="vch-table">
+            <thead>
+              ${isInvoiceMode ? `
+                <tr>
+                  <th style="width:48px;">#</th>
+                  <th>Particulars (${vType === 'Sales' ? 'Credit' : 'Debit'} Ledgers &amp; GST)</th>
+                  <th class="text-right" style="width:100px;">Amount (₹)</th>
+                  <th style="width:30px;"></th>
+                </tr>
+              ` : `
+                <tr>
+                  <th style="width:58px;">Dr/Cr</th>
+                  <th>Particulars (Ledger Account)</th>
+                  <th class="text-right" style="width:94px;">Debit (₹)</th>
+                  <th class="text-right" style="width:94px;">Credit (₹)</th>
+                  <th style="width:30px;"></th>
+                </tr>
+              `}
+            </thead>
+            <tbody>
+              ${rowsHtml}
+            </tbody>
+          </table>
+        </div>
+
+        <div class="vch-actions-strip">
+          <button type="button" class="vch-add-row-btn" onclick="addVchRow()">+ Add Row</button>
+          <div class="vch-totals" id="vchTotalsDisplay">
+            <span>Dr: ₹${formatNum(totalDr)}</span>
+            <span>Cr: ₹${formatNum(totalCr)}</span>
+            ${balanceHtml}
+          </div>
+        </div>
+
+        <div class="vch-footer">
+          <input type="text" class="vch-narration" value="${escapeHtml(vchNarration)}" placeholder="Narration: Being entry recorded for..." oninput="vchNarration = this.value" />
+          <div class="vch-submit-row">
+            <button type="button" class="tally-secondary-btn" onclick="openVoucherType(state.voucherType)">Clear</button>
+            <button type="button" class="tally-accept-btn" onclick="acceptCurrentVoucher()">Accept (Yes) • Ctrl+A</button>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  function updateVchRow(idx, field, val) {
+    vchRows[idx][field] = val;
+    if (field === 'drcr') {
+      renderTallyWorkspace();
+    } else {
+      updateVoucherTotalsLive();
+    }
+  }
+
+  function updateVoucherTotalsLive() {
+    const vType = state.voucherType;
+    const isInvoiceMode = state.voucherMode === 'Accounting Invoice' && (vType === 'Sales' || vType === 'Purchase');
+    let totalDr = 0, totalCr = 0;
+    if (isInvoiceMode) {
+      const sum = vchRows.reduce((acc, r) => acc + (parseFloat(r.amount) || 0), 0);
+      totalDr = sum;
+      totalCr = sum;
+    } else {
+      vchRows.forEach(r => {
+        const amt = parseFloat(r.amount) || 0;
+        if (r.drcr === 'Dr') totalDr += amt;
+        else totalCr += amt;
+      });
+    }
+    const diff = Math.abs(totalDr - totalCr);
+    const isBalanced = totalDr > 0 && diff < 0.01;
+    const el = document.getElementById('vchTotalsDisplay');
+    if (el) {
+      el.innerHTML = `
+        <span>Dr: ₹${formatNum(totalDr)}</span>
+        <span>Cr: ₹${formatNum(totalCr)}</span>
+        ${isBalanced ? '<span class="bal-ok">Balanced ✓</span>' : `<span class="bal-err">Diff: ₹${formatNum(diff)}</span>`}
+      `;
+    }
+  }
+
+  function addVchRow() {
+    const isInvoiceMode = state.voucherMode === 'Accounting Invoice' && (state.voucherType === 'Sales' || state.voucherType === 'Purchase');
+    const nextDrCr = isInvoiceMode
+      ? (state.voucherType === 'Sales' ? 'Cr' : 'Dr')
+      : (vchRows.length % 2 === 0 ? 'Dr' : 'Cr');
+    vchRows.push({ drcr: nextDrCr, ledger: '', amount: '' });
+    renderTallyWorkspace();
+  }
+
+  function removeVchRow(idx) {
+    vchRows.splice(idx, 1);
+    renderTallyWorkspace();
+  }
+
+  function openLedgerPicker(kind, index) {
+    activeLedgerPickerTarget = { kind, index };
+    const searchEl = document.getElementById('ledgerSearchInput');
+    searchEl.value = '';
+    renderLedgerPickerList();
+    openModal('ledgerPickerModal');
+    setTimeout(() => searchEl.focus(), 60);
+  }
+
+  function renderLedgerPickerList() {
+    const q = document.getElementById('ledgerSearchInput').value.trim().toLowerCase();
+    const listEl = document.getElementById('ledgerPickerList');
+    const filtered = state.ledgers.filter(l =>
+      l.name.toLowerCase().includes(q) || l.group.toLowerCase().includes(q)
+    );
+    if (!filtered.length) {
+      listEl.innerHTML = `<div style="padding:12px; text-align:center; color:#64748b; font-size:12px;">No matching ledger. Use Alt+C to create one.</div>`;
+      return;
+    }
+    listEl.innerHTML = filtered.map(l => `
+      <button type="button" class="ledger-opt" onclick="selectPickedLedger('${escapeJs(l.name)}')">
+        <span>${escapeHtml(l.name)}</span>
+        <span class="ledger-grp-tag">${escapeHtml(l.group)}</span>
+      </button>
+    `).join('');
+  }
+
+  function selectPickedLedger(ledgerName) {
+    if (!activeLedgerPickerTarget) return;
+    if (activeLedgerPickerTarget.kind === 'party') {
+      vchPartyLedger = ledgerName;
+    } else if (activeLedgerPickerTarget.kind === 'row') {
+      vchRows[activeLedgerPickerTarget.index].ledger = ledgerName;
+    }
+    closeModal('ledgerPickerModal');
+    renderTallyWorkspace();
+  }
+
+  function openCreateLedgerModal() {
+    document.getElementById('newLedgerName').value = '';
+    openModal('createLedgerModal');
+    setTimeout(() => document.getElementById('newLedgerName').focus(), 60);
+  }
+
+  function saveNewLedger() {
+    const name = document.getElementById('newLedgerName').value.trim();
+    const group = document.getElementById('newLedgerGroup').value;
+    if (!name) {
+      showToast('Please enter a Ledger Name.', 'error');
+      return;
+    }
+    if (state.ledgers.some(l => l.name.toLowerCase() === name.toLowerCase())) {
+      showToast('A ledger with this name already exists.', 'error');
+      return;
+    }
+    state.ledgers.push({ name, group });
+    saveState();
+    closeModal('createLedgerModal');
+    showToast(`Ledger "${name}" created under ${group}!`, 'success');
+    if (state.tallyScreen === 'trial' || state.tallyScreen === 'gateway') {
+      renderTallyWorkspace();
+    }
+  }
+
+  function openDateModal() {
+    document.getElementById('voucherDateInput').value = state.tallyDate;
+    openModal('dateModal');
+  }
+
+  function saveVoucherDate() {
+    const val = document.getElementById('voucherDateInput').value.trim();
+    if (!val) return;
+    state.tallyDate = val;
+    document.getElementById('tallyDateDisplay').textContent = val;
+    closeModal('dateModal');
+    saveState();
+    renderTallyWorkspace();
+    showToast(`Current Date updated to ${val}`, 'success');
+  }
+
+  function acceptCurrentVoucher() {
+    if (state.tallyScreen !== 'voucher') {
+      showToast('Open a Voucher screen (F4–F9) to accept an entry.', '');
+      return;
+    }
+
+    const vType = state.voucherType;
+    const isInvoiceMode = state.voucherMode === 'Accounting Invoice' && (vType === 'Sales' || vType === 'Purchase');
+
+    // Convert into normalized Dr / Cr entries
+    const entries = [];
+    if (isInvoiceMode) {
+      if (!vchPartyLedger) {
+        showToast('Please select the Party A/c Name first.', 'error');
+        return;
+      }
+      let totalAmt = 0;
+      for (const r of vchRows) {
+        const amt = parseFloat(r.amount) || 0;
+        if (!r.ledger || amt <= 0) {
+          showToast('Every row needs a Ledger and an amount greater than 0.', 'error');
+          return;
+        }
+        totalAmt += amt;
+        entries.push({
+          drcr: vType === 'Sales' ? 'Cr' : 'Dr',
+          ledger: r.ledger,
+          amount: amt
+        });
+      }
+      entries.unshift({
+        drcr: vType === 'Sales' ? 'Dr' : 'Cr',
+        ledger: vchPartyLedger,
+        amount: totalAmt
+      });
+    } else {
+      for (const r of vchRows) {
+        const amt = parseFloat(r.amount) || 0;
+        if (!r.ledger || amt <= 0) {
+          showToast('Select a Ledger and enter an amount > 0 for every row.', 'error');
+          return;
+        }
+        entries.push({ drcr: r.drcr, ledger: r.ledger, amount: amt });
+      }
+    }
+
+    const totalDr = entries.filter(e => e.drcr === 'Dr').reduce((s, e) => s + e.amount, 0);
+    const totalCr = entries.filter(e => e.drcr === 'Cr').reduce((s, e) => s + e.amount, 0);
+
+    if (totalDr <= 0 || Math.abs(totalDr - totalCr) > 0.01) {
+      showToast(`Voucher not balanced! Dr ₹${formatNum(totalDr)} ≠ Cr ₹${formatNum(totalCr)}`, 'error');
+      return;
+    }
+
+    const vchNo = state.vouchers.filter(v => v.type === vType).length + 1;
+    const newVoucher = {
+      id: 'vch_' + Date.now(),
+      no: vchNo,
+      date: state.tallyDate,
+      type: vType,
+      mode: state.voucherMode,
+      entries,
+      total: totalDr,
+      narration: vchNarration.trim() || `Being ${vType.toLowerCase()} entry recorded.`
+    };
+
+    state.vouchers.push(newVoucher);
+    const taskMatched = validateCurrentTallyTask(newVoucher);
+    saveState();
+
+    // Reset form for next entry
+    vchPartyLedger = '';
+    vchNarration = '';
+    vchRows = isInvoiceMode
+      ? [{ drcr: vType === 'Sales' ? 'Cr' : 'Dr', ledger: '', amount: '' }]
+      : [{ drcr: 'Dr', ledger: '', amount: '' }, { drcr: 'Cr', ledger: '', amount: '' }];
+
+    renderTallyWorkspace();
+    renderTallyTaskBar();
+
+    if (!taskMatched) {
+      showToast(`${vType} Voucher #${vchNo} saved to Day Book! (Check Task Hint if practicing current task)`, 'success');
+    }
+  }
+
+  function validateCurrentTallyTask(voucher) {
+    const task = TALLY_TASKS[state.tallyTaskIdx];
+    if (!task) return false;
+    if (voucher.type !== task.expectedType) return false;
+
+    const matchSide = (expectedList, side) => {
+      const actual = voucher.entries.filter(e => e.drcr === side);
+      if (actual.length !== expectedList.length) return false;
+      return expectedList.every(exp =>
+        actual.some(act => act.ledger === exp.ledger && Math.abs(act.amount - exp.amount) < 0.01)
+      );
+    };
+
+    if (matchSide(task.expectedDr, 'Dr') && matchSide(task.expectedCr, 'Cr')) {
+      if (!state.tallyCompleted.includes(task.id)) {
+        state.tallyCompleted.push(task.id);
+      }
+      showToast(`🎉 Task ${state.tallyTaskIdx + 1} Passed! Saved to Day Book.`, 'success');
+      if (state.tallyTaskIdx < TALLY_TASKS.length - 1) {
+        state.tallyTaskIdx += 1;
+      }
+      return true;
+    }
+    return false;
+  }
+
+  function buildDayBookHTML() {
+    if (!state.vouchers.length) {
+      return `
+        <div class="gateway-info-box" style="text-align:center; padding:28px 16px;">
+          <div style="font-size:14px; font-weight:700; color:#163d73; margin-bottom:6px;">Day Book is Empty</div>
+          <div style="font-size:12px; color:#64748b; margin-bottom:14px;">Pass a voucher using F4–F9 on the right sidebar and press Ctrl+A / Accept.</div>
+          <button class="tally-accept-btn" onclick="openVoucherType('Contra')">Open Vouchers (F4)</button>
+        </div>
+      `;
+    }
+
+    const rows = state.vouchers.slice().reverse().map(v => {
+      const primaryLedger = v.entries[0] ? v.entries[0].ledger : '-';
+      const isExpanded = expandedDayBookId === v.id;
+      const detailsHtml = isExpanded ? `
+        <tr style="background:#f8fbfe;">
+          <td colspan="5" style="padding:8px 12px;">
+            <div style="font-size:11px; font-weight:700; color:#163d73; margin-bottom:4px;">Voucher Breakdown (${v.mode}):</div>
+            ${v.entries.map(e => `
+              <div style="display:flex; justify-content:space-between; font-size:11px; padding:2px 0;">
+                <span><strong>${e.drcr}</strong> &nbsp;${escapeHtml(e.ledger)}</span>
+                <span class="mono">₹${formatNum(e.amount)}</span>
+              </div>
+            `).join('')}
+            <div style="font-size:11px; color:#4b6580; margin-top:5px; font-style:italic;">Narration: ${escapeHtml(v.narration)}</div>
+          </td>
+        </tr>
+      ` : '';
+
+      return `
+        <tr class="clickable" onclick="toggleDayBookExpand('${v.id}')">
+          <td class="mono">${escapeHtml(v.date)}</td>
+          <td><strong>${escapeHtml(primaryLedger)}</strong></td>
+          <td>${escapeHtml(v.type)}</td>
+          <td class="mono text-right">${v.no}</td>
+          <td class="mono text-right"><strong>₹${formatNum(v.total)}</strong></td>
+        </tr>
+        ${detailsHtml}
+      `;
+    }).join('');
+
+    return `
+      <div style="margin-bottom:8px; font-size:11px; color:#4b6580;">Tap any voucher row to inspect full Dr/Cr lines &amp; narration.</div>
+      <div class="vch-table-wrap">
+        <table class="report-table">
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Particulars</th>
+              <th>Vch Type</th>
+              <th class="text-right">No.</th>
+              <th class="text-right">Amount</th>
+            </tr>
+          </thead>
+          <tbody>${rows}</tbody>
+        </table>
+      </div>
+    `;
+  }
+
+  function toggleDayBookExpand(id) {
+    expandedDayBookId = expandedDayBookId === id ? null : id;
+    renderTallyWorkspace();
+  }
+
+  function buildTrialBalanceHTML() {
+    const balances = {};
+    state.ledgers.forEach(l => {
+      balances[l.name] = { group: l.group, dr: 0, cr: 0 };
+    });
+
+    state.vouchers.forEach(v => {
+      v.entries.forEach(e => {
+        if (!balances[e.ledger]) balances[e.ledger] = { group: 'Other', dr: 0, cr: 0 };
+        if (e.drcr === 'Dr') balances[e.ledger].dr += e.amount;
+        else balances[e.ledger].cr += e.amount;
+      });
+    });
+
+    let grandDr = 0, grandCr = 0;
+    const rows = Object.keys(balances).map(name => {
+      const b = balances[name];
+      const net = b.dr - b.cr;
+      const closeDr = net > 0 ? net : 0;
+      const closeCr = net < 0 ? Math.abs(net) : 0;
+      grandDr += closeDr;
+      grandCr += closeCr;
+      return `
+        <tr>
+          <td><strong>${escapeHtml(name)}</strong><div style="font-size:10px; color:#64748b;">${escapeHtml(b.group)}</div></td>
+          <td class="mono text-right">${closeDr ? '₹' + formatNum(closeDr) : '-'}</td>
+          <td class="mono text-right">${closeCr ? '₹' + formatNum(closeCr) : '-'}</td>
+        </tr>
+      `;
+    }).join('');
+
+    return `
+      <div class="vch-table-wrap">
+        <table class="report-table">
+          <thead>
+            <tr>
+              <th>Ledger Account</th>
+              <th class="text-right">Closing Debit</th>
+              <th class="text-right">Closing Credit</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${rows}
+            <tr style="background:#dceef8; font-weight:800;">
+              <td>Grand Total</td>
+              <td class="mono text-right">₹${formatNum(grandDr)}</td>
+              <td class="mono text-right">₹${formatNum(grandCr)}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    `;
+  }
+
+  /* =========================================================================
+     4. MS EXCEL DESKTOP SIMULATOR & LIVE FORMULA ENGINE
+     ========================================================================= */
+  function renderExcelTaskBar() {
+    const task = EXCEL_TASKS[state.excelTaskIdx];
+    const isDone = state.excelCompleted.includes(task.id);
+    const badge = document.getElementById('excelTaskBadge');
+    badge.textContent = isDone ? `✓ Task ${state.excelTaskIdx + 1}/6` : `Task ${state.excelTaskIdx + 1}/6`;
+    badge.className = 'task-badge' + (isDone ? ' done' : '');
+    document.getElementById('excelTaskShortTitle').textContent = task.shortTitle;
+    document.getElementById('excelTaskPrompt').textContent = task.prompt;
+    const hintEl = document.getElementById('excelTaskHint');
+    hintEl.textContent = task.hint;
+    hintEl.classList.remove('visible');
+  }
+
+  function toggleExcelHint() {
+    document.getElementById('excelTaskHint').classList.toggle('visible');
+  }
+
+  function changeExcelTask(delta) {
+    state.excelTaskIdx = (state.excelTaskIdx + delta + EXCEL_TASKS.length) % EXCEL_TASKS.length;
+    const task = EXCEL_TASKS[state.excelTaskIdx];
+    selectExcelCell(task.targetCell);
+    renderExcelTaskBar();
+    saveState();
+  }
+
+  function renderExcelGrid() {
+    const table = document.getElementById('excelGridTable');
+    const colWidths = { A: '64px', B: '132px', C: '96px', D: '96px', E: '82px', F: '88px', G: '78px' };
+    const targetCells = EXCEL_TASKS.map(t => t.targetCell);
+
+    let html = '<thead><tr><th class="corner-hdr"></th>';
+    EXCEL_COLS.forEach(c => {
+      html += `<th style="width:${colWidths[c]};">${c}</th>`;
+    });
+    html += '</tr></thead><tbody>';
+
+    for (let r = 1; r <= EXCEL_ROWS; r++) {
+      html += `<tr><th class="row-hdr">${r}</th>`;
+      for (const c of EXCEL_COLS) {
+        const ref = c + r;
+        const raw = state.excelCells[ref] ?? '';
+        const evaluated = evaluateCell(ref, 0);
+        const display = state.excelShowFormulas ? raw : formatExcelDisplay(evaluated, ref);
+
+        const classes = [];
+        if (r === 1) classes.push('hdr-cell');
+        if (targetCells.includes(ref)) classes.push('target-cell');
+        if (state.excelSelected === ref) classes.push('selected-cell');
+        if (typeof evaluated === 'string' && evaluated.startsWith('#')) {
+          classes.push('error-cell');
+        } else if (typeof evaluated === 'number' && r > 1 && c !== 'A') {
+          classes.push('num-cell');
+        }
+
+        html += `<td class="${classes.join(' ')}" onclick="selectExcelCell('${ref}')">${escapeHtml(display)}</td>`;
+      }
+      html += '</tr>';
+    }
+    html += '</tbody>';
+    table.innerHTML = html;
+
+    // Sync Name Box & Formula Bar
+    document.getElementById('excelNameBox').textContent = state.excelSelected;
+    document.getElementById('excelFormulaInput').value = state.excelCells[state.excelSelected] ?? '';
+  }
+
+  function formatExcelDisplay(val, ref) {
+    if (val === '' || val === null || val === undefined) return '';
+    if (typeof val === 'number') {
+      if (ref.startsWith('A')) return String(val);
+      return Number.isInteger(val) ? val.toLocaleString('en-IN') : val.toLocaleString('en-IN', { maximumFractionDigits: 2 });
+    }
+    return String(val);
+  }
+
+  function selectExcelCell(ref) {
+    state.excelSelected = ref;
+    renderExcelGrid();
+    document.getElementById('excelStatusText').textContent = `Selected ${ref} • Type formula or tap helper chips`;
+    saveState();
+  }
+
+  function insertFormulaToken(token) {
+    const input = document.getElementById('excelFormulaInput');
+    const start = input.selectionStart ?? input.value.length;
+    const end = input.selectionEnd ?? input.value.length;
+    const before = input.value.slice(0, start);
+    const after = input.value.slice(end);
+    input.value = before + token + after;
+    const newPos = start + token.length;
+    input.focus();
+    input.setSelectionRange(newPos, newPos);
+  }
+
+  function backspaceFormulaToken() {
+    const input = document.getElementById('excelFormulaInput');
+    const pos = input.selectionStart ?? input.value.length;
+    if (pos > 0) {
+      input.value = input.value.slice(0, pos - 1) + input.value.slice(pos);
+      input.focus();
+      input.setSelectionRange(pos - 1, pos - 1);
+    }
+  }
+
+  function commitExcelFormula() {
+    const ref = state.excelSelected;
+    const raw = document.getElementById('excelFormulaInput').value.trim();
+    state.excelCells[ref] = raw;
+    const res = evaluateCell(ref, 0);
+    renderExcelGrid();
+    validateExcelTasks(ref, raw, res);
+    saveState();
+  }
+
+  function clearSelectedExcelCell() {
+    state.excelCells[state.excelSelected] = '';
+    renderExcelGrid();
+    saveState();
+  }
+
+  function toggleShowFormulas() {
+    state.excelShowFormulas = !state.excelShowFormulas;
+    document.getElementById('btnToggleFormulas').classList.toggle('active', state.excelShowFormulas);
+    renderExcelGrid();
+  }
+
+  function resetExcelGridOnly() {
+    state.excelCells = getDefaultExcelCells();
+    state.excelCompleted = [];
+    state.excelTaskIdx = 0;
+    state.excelSelected = 'E2';
+    renderExcelGrid();
+    renderExcelTaskBar();
+    saveState();
+    showToast('Excel sheet reset to default.', '');
+  }
+
+  function validateExcelTasks(ref, raw, resultVal) {
+    const task = EXCEL_TASKS[state.excelTaskIdx];
+    if (!task) return;
+    if (ref !== task.targetCell) {
+      document.getElementById('excelStatusText').textContent = `${ref} = ${resultVal}`;
+      return;
+    }
+
+    const isFormula = raw.startsWith('=');
+    const hasRequiredFn = !task.requiredFn || raw.toUpperCase().includes(task.requiredFn + '(');
+    const valMatches = typeof resultVal === 'number' && Math.abs(resultVal - task.expectedValue) < 0.01;
+
+    if (valMatches && (!task.mustBeFormula || isFormula) && hasRequiredFn) {
+      if (!state.excelCompleted.includes(task.id)) {
+        state.excelCompleted.push(task.id);
+      }
+      showToast(`🎉 Excel Task ${state.excelTaskIdx + 1} Correct! (${ref} = ${formatExcelDisplay(resultVal, ref)})`, 'success');
+      if (state.excelTaskIdx < EXCEL_TASKS.length - 1) {
+        state.excelTaskIdx += 1;
+        state.excelSelected = EXCEL_TASKS[state.excelTaskIdx].targetCell;
+      }
+      renderExcelGrid();
+      renderExcelTaskBar();
+    } else if (typeof resultVal === 'string' && resultVal.startsWith('#')) {
+      showToast(`Formula Error ${resultVal} in ${ref}. Tap "Show Hint" for exact syntax.`, 'error');
+    } else if (task.requiredFn && !hasRequiredFn) {
+      showToast(`Use the ${task.requiredFn}(...) function in ${ref}.`, 'error');
+    } else {
+      showToast(`Result in ${ref} is "${resultVal}". Expected ${task.expectedValue.toLocaleString('en-IN')}.`, 'error');
+    }
+  }
+
+  /* =========================================================================
+     5. BUILT-IN LIVE EXCEL FORMULA EVALUATION ENGINE
+     ========================================================================= */
+  function evaluateCell(ref, depth) {
+    if (depth > 15) return '#REF!';
+    const raw = state.excelCells[ref];
+    if (raw === undefined || raw === null || raw === '') return '';
+    if (typeof raw !== 'string') return raw;
+    const trimmed = raw.trim();
+    if (!trimmed.startsWith('=')) {
+      const n = Number(trimmed);
+      return trimmed !== '' && !isNaN(n) ? n : trimmed;
+    }
+    try {
+      return evalExpr(trimmed.slice(1).trim(), depth + 1);
+    } catch (e) {
+      return e.message && e.message.startsWith('#') ? e.message : '#VALUE!';
+    }
+  }
+
+  function expandRange(rangeStr) {
+    const m = rangeStr.trim().toUpperCase().match(/^\$?([A-G])\$?(\d+):\$?([A-G])\$?(\d+)$/);
+    if (!m) throw new Error('#REF!');
+    const c1 = EXCEL_COLS.indexOf(m[1]);
+    const r1 = parseInt(m[2], 10);
+    const c2 = EXCEL_COLS.indexOf(m[3]);
+    const r2 = parseInt(m[4], 10);
+    const minC = Math.min(c1, c2), maxC = Math.max(c1, c2);
+    const minR = Math.min(r1, r2), maxR = Math.max(r1, r2);
+    const refs = [];
+    for (let r = minR; r <= maxR; r++) {
+      for (let c = minC; c <= maxC; c++) {
+        refs.push(EXCEL_COLS[c] + r);
+      }
+    }
+    return { refs, minC, maxC, minR, maxR };
+  }
+
+  function splitArgs(argStr) {
+    const args = [];
+    let cur = '';
+    let inQuotes = false;
+    let parenDepth = 0;
+    for (let i = 0; i < argStr.length; i++) {
+      const ch = argStr[i];
+      if (ch === '"') {
+        inQuotes = !inQuotes;
+        cur += ch;
+      } else if (!inQuotes && ch === '(') {
+        parenDepth++;
+        cur += ch;
+      } else if (!inQuotes && ch === ')') {
+        parenDepth--;
+        cur += ch;
+      } else if (!inQuotes && parenDepth === 0 && ch === ',') {
+        args.push(cur.trim());
+        cur = '';
+      } else {
+        cur += ch;
+      }
+    }
+    if (cur.trim() !== '' || argStr.endsWith(',')) args.push(cur.trim());
+    return args;
+  }
+
+  function matchesCriteria(cellVal, critVal) {
+    const cStr = String(critVal).trim();
+    const opMatch = cStr.match(/^(>=|<=|<>|!=|>|<|=)(.*)$/);
+    if (opMatch) {
+      const op = opMatch[1];
+      const rhsNum = Number(opMatch[2]);
+      const lhsNum = Number(cellVal);
+      if (!isNaN(rhsNum) && !isNaN(lhsNum) && cellVal !== '') {
+        if (op === '>=') return lhsNum >= rhsNum;
+        if (op === '<=') return lhsNum <= rhsNum;
+        if (op === '>') return lhsNum > rhsNum;
+        if (op === '<') return lhsNum < rhsNum;
+        if (op === '<>' || op === '!=') return lhsNum !== rhsNum;
+        if (op === '=') return lhsNum === rhsNum;
+      }
+    }
+    return String(cellVal).trim().toLowerCase() === cStr.toLowerCase();
+  }
+
+  function evalFunction(fnName, argStr, depth) {
+    const fn = fnName.toUpperCase();
+    const args = splitArgs(argStr);
+
+    if (fn === 'SUM' || fn === 'AVERAGE' || fn === 'MIN' || fn === 'MAX' || fn === 'COUNT') {
+      const nums = [];
+      for (const a of args) {
+        if (a.includes(':')) {
+          const { refs } = expandRange(a);
+          refs.forEach(r => {
+            const v = evaluateCell(r, depth);
+            if (typeof v === 'number' && !isNaN(v)) nums.push(v);
+          });
+        } else {
+          const v = evalExpr(a, depth);
+          if (typeof v === 'number' && !isNaN(v)) nums.push(v);
+        }
+      }
+      if (fn === 'SUM') return nums.reduce((s, n) => s + n, 0);
+      if (fn === 'AVERAGE') return nums.length ? nums.reduce((s, n) => s + n, 0) / nums.length : '#DIV/0!';
+      if (fn === 'MIN') return nums.length ? Math.min(...nums) : 0;
+      if (fn === 'MAX') return nums.length ? Math.max(...nums) : 0;
+      if (fn === 'COUNT') return nums.length;
+    }
+
+    if (fn === 'COUNTIF') {
+      if (args.length < 2) throw new Error('#VALUE!');
+      const { refs } = expandRange(args[0]);
+      const crit = evalExpr(args[1], depth);
+      let count = 0;
+      refs.forEach(r => {
+        if (matchesCriteria(evaluateCell(r, depth), crit)) count++;
+      });
+      return count;
+    }
+
+    if (fn === 'SUMIF') {
+      if (args.length < 2) throw new Error('#VALUE!');
+      const critRange = expandRange(args[0]).refs;
+      const crit = evalExpr(args[1], depth);
+      const sumRange = args[2] ? expandRange(args[2]).refs : critRange;
+      let total = 0;
+      for (let i = 0; i < critRange.length; i++) {
+        if (matchesCriteria(evaluateCell(critRange[i], depth), crit)) {
+          const v = evaluateCell(sumRange[i], depth);
+          if (typeof v === 'number') total += v;
+        }
+      }
+      return total;
+    }
+
+    if (fn === 'IF') {
+      if (args.length < 2) throw new Error('#VALUE!');
+      const cond = evalCondition(args[0], depth);
+      if (cond) return evalExpr(args[1], depth);
+      return args[2] !== undefined ? evalExpr(args[2], depth) : false;
+    }
+
+    if (fn === 'VLOOKUP') {
+      if (args.length < 3) throw new Error('#VALUE!');
+      const lookupVal = evalExpr(args[0], depth);
+      const table = expandRange(args[1]);
+      const colIdx = Number(evalExpr(args[2], depth));
+      if (isNaN(colIdx) || colIdx < 1 || colIdx > (table.maxC - table.minC + 1)) {
+        throw new Error('#REF!');
+      }
+      for (let r = table.minR; r <= table.maxR; r++) {
+        const firstColRef = EXCEL_COLS[table.minC] + r;
+        const cellVal = evaluateCell(firstColRef, depth);
+        if (String(cellVal).trim().toLowerCase() === String(lookupVal).trim().toLowerCase()) {
+          const targetRef = EXCEL_COLS[table.minC + colIdx - 1] + r;
+          return evaluateCell(targetRef, depth);
+        }
+      }
+      throw new Error('#N/A');
+    }
+
+    throw new Error('#NAME?');
+  }
+
+  function evalCondition(condStr, depth) {
+    const ops = ['>=', '<=', '<>', '!=', '=', '>', '<'];
+    for (const op of ops) {
+      let inQuotes = false, paren = 0;
+      for (let i = 0; i <= condStr.length - op.length; i++) {
+        const ch = condStr[i];
+        if (ch === '"') inQuotes = !inQuotes;
+        else if (!inQuotes && ch === '(') paren++;
+        else if (!inQuotes && ch === ')') paren--;
+        else if (!inQuotes && paren === 0 && condStr.slice(i, i + op.length) === op) {
+          const left = evalExpr(condStr.slice(0, i).trim(), depth);
+          const right = evalExpr(condStr.slice(i + op.length).trim(), depth);
+          if (op === '=') return String(left).toLowerCase() === String(right).toLowerCase();
+          if (op === '<>' || op === '!=') return String(left).toLowerCase() !== String(right).toLowerCase();
+          if (op === '>') return Number(left) > Number(right);
+          if (op === '<') return Number(left) < Number(right);
+          if (op === '>=') return Number(left) >= Number(right);
+          if (op === '<=') return Number(left) <= Number(right);
+        }
+      }
+    }
+    return Boolean(evalExpr(condStr, depth));
+  }
+
+  function evalExpr(expr, depth) {
+    const s = expr.trim();
+    if (s === '') return 0;
+
+    // String literal
+    if (s.startsWith('"') && s.endsWith('"') && s.length >= 2) {
+      return s.slice(1, -1);
+    }
+
+    // Boolean literals
+    if (s.toUpperCase() === 'TRUE') return true;
+    if (s.toUpperCase() === 'FALSE') return false;
+
+    // Direct single function call covering the whole expression
+    const fnMatch = s.match(/^([A-Za-z]+)\((.*)\)$/);
+    if (fnMatch && isBalancedParens(fnMatch[2])) {
+      return evalFunction(fnMatch[1], fnMatch[2], depth);
+    }
+
+    // Replace nested function calls, cell references, and percentages inside arithmetic expressions
+    let replaced = replaceFunctionCalls(s, depth);
+    replaced = replaced.replace(/\$?([A-Ga-g])\$?(\d+)/g, (match, col, row) => {
+      const ref = col.toUpperCase() + row;
+      const v = evaluateCell(ref, depth);
+      if (typeof v === 'string' && v.startsWith('#')) throw new Error(v);
+      if (v === '') return '0';
+      if (typeof v === 'number') return String(v);
+      throw new Error('#VALUE!');
+    });
+
+    // Support Excel percentage operator (e.g. 18% -> (18/100))
+    replaced = replaced.replace(/(\d+(?:\.\d+)?)%/g, '($1/100)');
+
+    // Safe arithmetic validation: allow only numbers, operators, parens, spaces
+    if (!/^[0-9+\-*/().\s]+$/.test(replaced)) {
+      throw new Error('#NAME?');
+    }
+
+    const result = Function('"use strict"; return (' + replaced + ');')();
+    if (!isFinite(result)) throw new Error('#DIV/0!');
+    return Math.round(result * 10000) / 10000;
+  }
+
+  function isBalancedParens(str) {
+    let depth = 0, inQ = false;
+    for (let i = 0; i < str.length; i++) {
+      const ch = str[i];
+      if (ch === '"') inQ = !inQ;
+      else if (!inQ && ch === '(') depth++;
+      else if (!inQ && ch === ')') {
+        depth--;
+        if (depth < 0) return false;
+      }
+    }
+    return depth === 0;
+  }
+
+  function replaceFunctionCalls(expr, depth) {
+    let out = expr;
+    let safety = 0;
+    const regex = /([A-Za-z]+)\(/g;
+    while (safety < 15) {
+      safety++;
+      regex.lastIndex = 0;
+      const m = regex.exec(out);
+      if (!m) break;
+      const startIdx = m.index;
+      const fnName = m[1];
+      let paren = 1, inQ = false, i = startIdx + fnName.length + 1;
+      for (; i < out.length && paren > 0; i++) {
+        if (out[i] === '"') inQ = !inQ;
+        else if (!inQ && out[i] === '(') paren++;
+        else if (!inQ && out[i] === ')') paren--;
+      }
+      if (paren !== 0) throw new Error('#VALUE!');
+      const inner = out.slice(startIdx + fnName.length + 1, i - 1);
+      const val = evalFunction(fnName, inner, depth);
+      if (typeof val === 'string' && val.startsWith('#')) throw new Error(val);
+      out = out.slice(0, startIdx) + (typeof val === 'number' ? String(val) : '0') + out.slice(i);
+    }
+    return out;
+  }
+
+  /* =========================================================================
+     6. KEYBOARD SHORTCUTS (FULL PC SUPPORT + BLUETOOTH KEYBOARD ON MOBILE)
+     ========================================================================= */
+  document.addEventListener('keydown', (e) => {
+    // Handle Excel Enter key in formula bar
+    if (state.mode === 'excel') {
+      if (e.key === 'Enter' && document.activeElement === document.getElementById('excelFormulaInput')) {
+        e.preventDefault();
+        commitExcelFormula();
+      }
+      return;
+    }
+
+    // TallyPrime Shortcuts
+    if (e.key === 'Escape') {
+      const openModals = document.querySelectorAll('.modal-backdrop.open');
+      if (openModals.length) {
+        openModals.forEach(m => m.classList.remove('open'));
+      } else {
+        openTallyScreen('gateway');
+      }
+      return;
+    }
+
+    if (e.altKey && (e.key === 'c' || e.key === 'C')) {
+      e.preventDefault();
+      openCreateLedgerModal();
+      return;
+    }
+    if (e.altKey && (e.key === 'g' || e.key === 'G')) {
+      e.preventDefault();
+      openTallyScreen('trial');
+      return;
+    }
+    if (e.ctrlKey && (e.key === 'a' || e.key === 'A')) {
+      if (state.tallyScreen === 'voucher') {
+        e.preventDefault();
+        acceptCurrentVoucher();
+      }
+      return;
+    }
+    if (e.ctrlKey && (e.key === 'h' || e.key === 'H')) {
+      e.preventDefault();
+      toggleVoucherMode();
+      return;
+    }
+
+    const fKeys = { F2: 'date', F4: 'Contra', F5: 'Payment', F6: 'Receipt', F7: 'Journal', F8: 'Sales', F9: 'Purchase' };
+    if (fKeys[e.key]) {
+      e.preventDefault();
+      if (e.key === 'F2') openDateModal();
+      else openVoucherType(fKeys[e.key]);
+      return;
+    }
+
+    // Gateway hotkeys when not typing in an input
+    const tag = document.activeElement ? document.activeElement.tagName : '';
+    if (state.tallyScreen === 'gateway' && tag !== 'INPUT' && tag !== 'SELECT') {
+      const k = e.key.toLowerCase();
+      if (k === 'v') openVoucherType(state.voucherType || 'Payment');
+      else if (k === 'k') openTallyScreen('daybook');
+      else if (k === 't') openTallyScreen('trial');
+    }
+  });
+
+  /* =========================================================================
+     7. RESET & FORMATTING UTILITIES
+     ========================================================================= */
+  function openResetModal() {
+    openModal('resetModal');
+  }
+
+  function confirmFullReset() {
+    try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+    state = {
+      mode: state.mode,
+      tallyDate: '25-Nov-2026',
+      tallyScreen: 'gateway',
+      voucherType: 'Payment',
+      voucherMode: 'As Voucher',
+      ledgers: JSON.parse(JSON.stringify(DEFAULT_LEDGERS)),
+      vouchers: [],
+      tallyCompleted: [],
+      tallyTaskIdx: 0,
+      excelCells: getDefaultExcelCells(),
+      excelSelected: 'E2',
+      excelShowFormulas: false,
+      excelCompleted: [],
+      excelTaskIdx: 0
+    };
+    vchRows = [{ drcr: 'Dr', ledger: '', amount: '' }, { drcr: 'Cr', ledger: '', amount: '' }];
+    vchPartyLedger = '';
+    vchNarration = '';
+    closeModal('resetModal');
+    saveState();
+    switchAppMode(state.mode);
+    showToast('All simulator data reset!', '');
+  }
+
+  function formatNum(n) {
+    return Number(n || 0).toLocaleString('en-IN', { maximumFractionDigits: 2 });
+  }
+
+  function escapeHtml(str) {
+    return String(str ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function escapeJs(str) {
+    return String(str ?? '').replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+  }
+
+  /* =========================================================================
+     8. INITIALIZATION
+     ========================================================================= */
+  window.addEventListener('DOMContentLoaded', () => {
+    loadState();
+    updateGlobalProgress();
+    switchAppMode(state.mode || 'tally');
+  });
+</script>
+</body>
+</html>
