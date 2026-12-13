@@ -1,0 +1,912 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Royal Heritage — 3D Wedding Invitation | InviteCraft Pro</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --crimson-deep: #260309;
+      --crimson-royal: #4E0714;
+      --gold-primary: #D4AF37;
+      --gold-light: #F7DF8B;
+      --gold-dark: #8E6914;
+      --ivory-card: #FFF9EE;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background: radial-gradient(circle at 50% 18%, #590918 0%, #260309 58%, #140105 100%);
+      color: #FDF8EE;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    .font-royal {
+      font-family: 'Cinzel Decorative', serif;
+    }
+
+    .font-serif-elegant {
+      font-family: 'Cormorant Garamond', serif;
+    }
+
+    .gold-gradient-text {
+      background: linear-gradient(135deg, #FFF1B8 0%, #D4AF37 45%, #F7DF8B 75%, #B8891E 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    /* Realistic Gold-Trimmed Mobile Phone Frame */
+    .phone-chassis {
+      background: linear-gradient(145deg, #F7DF8B 0%, #8E6914 24%, #241809 50%, #B3871F 80%, #F7DF8B 100%);
+      padding: 3.5px;
+      border-radius: 44px;
+      box-shadow:
+        0 26px 65px rgba(0, 0, 0, 0.85),
+        0 0 38px rgba(212, 175, 55, 0.25);
+      transition: all 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .phone-inner-bezel {
+      background: #0B0708;
+      padding: 7px;
+      border-radius: 40px;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Side & Top Promotional Glass Callouts */
+    .promo-glass {
+      background: linear-gradient(155deg, rgba(78, 7, 20, 0.9) 0%, rgba(32, 3, 9, 0.95) 100%);
+      border: 1px solid rgba(212, 175, 55, 0.45);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.5);
+      backdrop-filter: blur(8px);
+    }
+
+    .price-pulse {
+      animation: priceGlow 2.8s ease-in-out infinite;
+    }
+
+    @keyframes priceGlow {
+      0%, 100% {
+        box-shadow: 0 0 0 0 rgba(212, 175, 55, 0.35), 0 12px 28px rgba(0, 0, 0, 0.5);
+      }
+      50% {
+        box-shadow: 0 0 18px 2px rgba(247, 223, 139, 0.4), 0 12px 28px rgba(0, 0, 0, 0.5);
+      }
+    }
+
+    /* 3D Palace Doors Inside Phone Screen */
+    #doorOverlay {
+      position: absolute;
+      inset: 0;
+      z-index: 35;
+      perspective: 1400px;
+      display: flex;
+      overflow: hidden;
+      border-radius: inherit;
+      transition: opacity 0.85s ease, visibility 0.85s ease;
+    }
+
+    #doorOverlay.doors-hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .palace-door {
+      width: 50%;
+      height: 100%;
+      position: relative;
+      background:
+        repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.02) 0px, rgba(255, 255, 255, 0.02) 2px, transparent 2px, transparent 8px),
+        linear-gradient(180deg, #3D0510 0%, #590918 50%, #2B030B 100%);
+      transition: transform 1.65s cubic-bezier(0.22, 1, 0.36, 1);
+      transform-style: preserve-3d;
+      backface-visibility: hidden;
+    }
+
+    .door-left {
+      transform-origin: left center;
+      border-right: 1.5px solid #D4AF37;
+    }
+
+    .door-right {
+      transform-origin: right center;
+      border-left: 1.5px solid #D4AF37;
+    }
+
+    #doorOverlay.doors-open .door-left {
+      transform: rotateY(-112deg);
+    }
+
+    #doorOverlay.doors-open .door-right {
+      transform: rotateY(112deg);
+    }
+
+    .royal-medallion {
+      transition: transform 0.6s ease, opacity 0.5s ease;
+      animation: medallionPulse 2.4s ease-in-out infinite;
+    }
+
+    #doorOverlay.doors-open .royal-medallion {
+      opacity: 0;
+      transform: translate(-50%, -50%) scale(0.7);
+      pointer-events: none;
+    }
+
+    @keyframes medallionPulse {
+      0%, 100% {
+        box-shadow: 0 0 0 0 rgba(247, 223, 139, 0.55);
+      }
+      50% {
+        box-shadow: 0 0 24px 6px rgba(247, 223, 139, 0.35);
+      }
+    }
+
+    /* Swaying Brass Lanterns */
+    .lantern-sway {
+      transform-origin: top center;
+      animation: lanternSwing 3.4s ease-in-out infinite;
+    }
+
+    .lantern-sway-delay {
+      transform-origin: top center;
+      animation: lanternSwing 3.8s ease-in-out infinite reverse;
+    }
+
+    @keyframes lanternSwing {
+      0%, 100% { transform: rotate(-4deg); }
+      50% { transform: rotate(4deg); }
+    }
+
+    /* Floating Lotus Pond */
+    .lotus-pond {
+      background: radial-gradient(circle at 50% 35%, #114B3B 0%, #0A2E25 65%, #061C16 100%);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .pond-ripple {
+      position: absolute;
+      border: 1px solid rgba(247, 223, 139, 0.25);
+      border-radius: 9999px;
+      animation: rippleExpand 4.5s ease-out infinite;
+      pointer-events: none;
+    }
+
+    @keyframes rippleExpand {
+      0% {
+        width: 14px;
+        height: 14px;
+        opacity: 0.7;
+      }
+      100% {
+        width: 130px;
+        height: 130px;
+        opacity: 0;
+      }
+    }
+
+    .lotus-float {
+      animation: gentleBob 3.6s ease-in-out infinite;
+    }
+
+    @keyframes gentleBob {
+      0%, 100% { transform: translateY(0px) rotate(-1deg); }
+      50% { transform: translateY(-4px) rotate(1.5deg); }
+    }
+
+    /* Custom Scrollbar Inside Phone Screen */
+    #phoneViewport::-webkit-scrollbar {
+      width: 3px;
+    }
+    #phoneViewport::-webkit-scrollbar-thumb {
+      background: rgba(212, 175, 55, 0.55);
+      border-radius: 999px;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-[#D4AF37] selection:text-[#260309]">
+
+  <!-- TOP STUDIO CONTROL BAR (Tap "Hide UI" for Clean Reel Recording) -->
+  <header id="studioTopBar" class="fixed top-0 inset-x-0 z-50 px-2.5 pt-2 transition-all duration-300">
+    <div class="max-w-4xl mx-auto rounded-full bg-[#1C0207]/90 border border-[#D4AF37]/40 backdrop-blur-md px-3 py-1.5 flex items-center justify-between gap-2 shadow-xl">
+      <div class="flex items-center gap-1.5 min-w-0">
+        <span class="w-2 h-2 rounded-full bg-[#F7DF8B] animate-ping shrink-0"></span>
+        <span class="font-royal text-[11px] sm:text-xs font-bold gold-gradient-text truncate">InviteCraft Pro • Royal Heritage</span>
+      </div>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button type="button" onclick="replayDoors()"
+          class="px-2.5 py-1 rounded-full text-[10px] sm:text-[11px] font-semibold text-[#F7DF8B] border border-[#D4AF37]/45 hover:bg-[#D4AF37]/15 active:scale-95 transition">
+          Replay 3D
+        </button>
+        <button id="frameToggleBtn" type="button" onclick="togglePhoneFrame()"
+          class="px-2.5 py-1 rounded-full text-[10px] sm:text-[11px] font-semibold text-[#F7DF8B] border border-[#D4AF37]/45 hover:bg-[#D4AF37]/15 active:scale-95 transition">
+          Full Phone
+        </button>
+        <button type="button" onclick="toggleReelMode()"
+          class="px-2.5 py-1 rounded-full text-[10px] sm:text-[11px] font-semibold text-[#FDF8EE] bg-[#D4AF37]/20 border border-[#D4AF37]/45 hover:bg-[#D4AF37]/30 active:scale-95 transition">
+          Hide UI
+        </button>
+      </div>
+    </div>
+    <div id="tourStepCaption" class="mt-1 mx-auto w-fit px-3 py-0.5 rounded-full bg-[#1C0207]/85 border border-[#D4AF37]/30 text-[9px] sm:text-[10px] tracking-widest uppercase text-[#F7DF8B] text-center">
+      Unfolding 3D Royal Palace Doors...
+    </div>
+  </header>
+
+  <!-- REEL MODE TOAST -->
+  <div id="reelToast" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full bg-[#1C0207]/95 border border-[#D4AF37]/50 text-[#F7DF8B] text-[11px] opacity-0 pointer-events-none transition-opacity duration-300 shadow-2xl whitespace-nowrap">
+    Clean Reel Mode • Double-tap anywhere to show bar
+  </div>
+
+  <!-- =========================================================
+       MAIN STUDIO STAGE: MOBILE PHONE SCREEN + SIDE ₹499 BADGES
+  ========================================================== -->
+  <div id="studioStage" class="min-h-screen w-full max-w-6xl mx-auto px-1.5 sm:px-4 pt-16 sm:pt-20 pb-6 flex flex-col items-center justify-center">
+
+    <!-- TOP PROMO STRIP (Compact on Mobile, Bold Price Hook) -->
+    <div id="topPromoStrip" class="w-full max-w-[356px] sm:max-w-[540px] md:hidden mb-2.5 promo-glass price-pulse rounded-2xl px-3 py-2 flex items-center justify-between gap-2">
+      <div>
+        <span class="text-[8px] uppercase tracking-[0.2em] text-[#F7DF8B]/85 block">3D Digital Wedding Invites</span>
+        <span class="font-royal text-sm sm:text-base font-black gold-gradient-text">Starting at Just ₹499 ✨</span>
+      </div>
+      <div class="text-right">
+        <span class="px-2.5 py-1 rounded-full bg-gradient-to-r from-[#D4AF37] to-[#F7DF8B] text-[#260309] text-[9px] font-extrabold uppercase tracking-wider shadow inline-block">
+          Free Name Preview
+        </span>
+      </div>
+    </div>
+
+    <!-- 3-COLUMN STAGE: LEFT CALLOUTS | CENTER PHONE SCREEN | RIGHT CALLOUTS -->
+    <div class="w-full flex items-center justify-center gap-1.5 sm:gap-4 md:gap-8">
+
+      <!-- LEFT SIDE CALLOUTS (Visible on BOTH Mobile & Desktop!) -->
+      <aside id="leftPromoCol" class="flex flex-col gap-2 sm:gap-3.5 w-[56px] sm:w-[148px] md:w-[250px] shrink-0">
+        <!-- Badge 1: At Just ₹499 -->
+        <div class="promo-glass price-pulse rounded-2xl sm:rounded-3xl p-2 sm:p-4 text-center sm:text-left">
+          <span class="hidden sm:inline-block px-2 py-0.5 rounded-full bg-[#D4AF37]/20 border border-[#D4AF37]/50 text-[9px] font-bold uppercase tracking-widest text-[#F7DF8B] mb-1.5">
+            InviteCraft Pro
+          </span>
+          <span class="block text-[8px] sm:text-xs uppercase tracking-wider text-[#FDF8EE]/80">At Just</span>
+          <span class="font-royal text-sm sm:text-2xl md:text-4xl font-black gold-gradient-text block leading-tight">₹499</span>
+          <p class="hidden md:block text-xs text-[#FDF8EE]/85 mt-1.5 leading-relaxed">
+            Skip plain PDF invites. Unfold a 3D royal palace website on any phone.
+          </p>
+        </div>
+
+        <!-- Badge 2: 3D Doors -->
+        <div class="promo-glass rounded-2xl p-2 sm:p-3.5 flex flex-col sm:flex-row items-center sm:items-start gap-1 sm:gap-2.5 text-center sm:text-left">
+          <span class="text-base sm:text-xl leading-none">🏛️</span>
+          <div>
+            <h3 class="font-royal text-[8px] sm:text-xs md:text-sm font-bold text-[#F7DF8B] leading-tight">3D Doors</h3>
+            <p class="hidden sm:block text-[10px] md:text-xs text-[#FDF8EE]/80 mt-0.5 leading-snug">
+              Interactive palace gate reveal with royal chime.
+            </p>
+          </div>
+        </div>
+
+        <!-- Badge 3: Google Maps -->
+        <div class="promo-glass rounded-2xl p-2 sm:p-3.5 flex flex-col sm:flex-row items-center sm:items-start gap-1 sm:gap-2.5 text-center sm:text-left">
+          <span class="text-base sm:text-xl leading-none">📍</span>
+          <div>
+            <h3 class="font-royal text-[8px] sm:text-xs md:text-sm font-bold text-[#F7DF8B] leading-tight">1-Tap Maps</h3>
+            <p class="hidden sm:block text-[10px] md:text-xs text-[#FDF8EE]/80 mt-0.5 leading-snug">
+              Direct Google Maps venue navigation &amp; schedule.
+            </p>
+          </div>
+        </div>
+      </aside>
+
+      <!-- CENTER REALISTIC MOBILE PHONE SCREEN -->
+      <div id="phoneBezel" class="phone-chassis w-[228px] sm:w-[310px] md:w-[356px] h-[495px] sm:h-[630px] md:h-[710px] shrink-0">
+        <div class="phone-inner-bezel">
+          <div id="phoneScreen" class="relative w-full h-full rounded-[33px] overflow-hidden bg-[#260309] flex flex-col">
+
+            <!-- Realistic Mobile Status Bar & Dynamic Island -->
+            <div class="relative z-40 flex items-center justify-between px-4 pt-2 pb-1 bg-[#260309] text-[9px] sm:text-[10px] font-semibold text-[#FDF8EE]/90 select-none shrink-0">
+              <span>9:41</span>
+              <div class="w-16 sm:w-20 h-3.5 sm:h-4 rounded-full bg-black border border-[#D4AF37]/30 flex items-center justify-end px-1.5">
+                <span class="w-1.5 h-1.5 rounded-full bg-[#114B3B] ring-1 ring-[#D4AF37]/60"></span>
+              </div>
+              <div class="flex items-center gap-1 text-[8px] sm:text-[9px] text-[#F7DF8B]">
+                <span>5G</span>
+                <span class="inline-block w-3 h-2 rounded-[2px] border border-[#F7DF8B] p-[1px]">
+                  <span class="block w-full h-full bg-[#F7DF8B]"></span>
+                </span>
+              </div>
+            </div>
+
+            <!-- 3D PALACE DOORS OVERLAY (Inside Mobile Screen) -->
+            <div id="doorOverlay" aria-label="3D Royal Palace Doors">
+              <!-- Left Carved Palace Door -->
+              <div class="palace-door door-left flex flex-col justify-between p-2 sm:p-3">
+                <div class="border border-[#D4AF37]/50 rounded-tl-2xl h-full p-2 flex flex-col justify-between relative">
+                  <!-- Hanging Brass Lantern -->
+                  <div class="lantern-sway mx-auto flex flex-col items-center">
+                    <div class="w-[1px] h-4 bg-[#D4AF37]"></div>
+                    <svg class="w-5 h-7 sm:w-6 sm:h-8 text-[#F7DF8B]" viewBox="0 0 24 32" fill="none">
+                      <path d="M12 2L16 7H8L12 2Z" fill="currentColor" />
+                      <rect x="7" y="7" width="10" height="14" rx="3" stroke="currentColor" stroke-width="1.5" fill="rgba(247,223,139,0.25)" />
+                      <circle cx="12" cy="14" r="2.5" fill="#FFF3C4" />
+                      <path d="M9 21H15L12 27L9 21Z" fill="currentColor" />
+                    </svg>
+                  </div>
+                  <!-- Carved Arch Motif -->
+                  <div class="my-auto border border-[#D4AF37]/40 rounded-t-full h-28 sm:h-36 flex items-center justify-center">
+                    <div class="w-8 h-8 sm:w-10 sm:h-10 rotate-45 border border-[#D4AF37]/50"></div>
+                  </div>
+                  <div class="text-[7px] sm:text-[8px] tracking-[0.2em] uppercase text-[#F7DF8B]/70 text-center">
+                    Shubh Vivah
+                  </div>
+                </div>
+              </div>
+
+              <!-- Right Carved Palace Door -->
+              <div class="palace-door door-right flex flex-col justify-between p-2 sm:p-3">
+                <div class="border border-[#D4AF37]/50 rounded-tr-2xl h-full p-2 flex flex-col justify-between relative">
+                  <!-- Hanging Brass Lantern -->
+                  <div class="lantern-sway-delay mx-auto flex flex-col items-center">
+                    <div class="w-[1px] h-4 bg-[#D4AF37]"></div>
+                    <svg class="w-5 h-7 sm:w-6 sm:h-8 text-[#F7DF8B]" viewBox="0 0 24 32" fill="none">
+                      <path d="M12 2L16 7H8L12 2Z" fill="currentColor" />
+                      <rect x="7" y="7" width="10" height="14" rx="3" stroke="currentColor" stroke-width="1.5" fill="rgba(247,223,139,0.25)" />
+                      <circle cx="12" cy="14" r="2.5" fill="#FFF3C4" />
+                      <path d="M9 21H15L12 27L9 21Z" fill="currentColor" />
+                    </svg>
+                  </div>
+                  <!-- Carved Arch Motif -->
+                  <div class="my-auto border border-[#D4AF37]/40 rounded-t-full h-28 sm:h-36 flex items-center justify-center">
+                    <div class="w-8 h-8 sm:w-10 sm:h-10 rotate-45 border border-[#D4AF37]/50"></div>
+                  </div>
+                  <div class="text-[7px] sm:text-[8px] tracking-[0.2em] uppercase text-[#F7DF8B]/70 text-center">
+                    Jaipur • 2026
+                  </div>
+                </div>
+              </div>
+
+              <!-- Center Royal Medallion Button -->
+              <button type="button" onclick="openPalaceDoors()"
+                class="royal-medallion absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-40 w-24 h-24 sm:w-32 sm:h-32 rounded-full bg-gradient-to-br from-[#F7DF8B] via-[#D4AF37] to-[#8E6914] p-1 cursor-pointer focus:outline-none">
+                <div class="w-full h-full rounded-full bg-[#260309] border border-[#F7DF8B] flex flex-col items-center justify-center text-center px-1.5">
+                  <span class="text-[6px] sm:text-[8px] tracking-[0.2em] uppercase text-[#F7DF8B]/85">Royal Heritage</span>
+                  <span class="font-royal text-lg sm:text-2xl font-bold gold-gradient-text my-0.5">A &amp; M</span>
+                  <span class="text-[6px] sm:text-[8px] tracking-[0.16em] uppercase text-[#FDF8EE] font-semibold">Tap to Unfold</span>
+                </div>
+              </button>
+            </div>
+
+            <!-- SCROLLABLE INVITATION CONTENT INSIDE PHONE SCREEN -->
+            <div id="phoneViewport" class="flex-1 w-full overflow-y-auto overflow-x-hidden scroll-smooth">
+              <main class="w-full px-2.5 sm:px-3.5 pt-2 pb-8 space-y-3.5 sm:space-y-4">
+
+                <!-- 1. HERO SECTION, FAMILY LINEAGE & LIVE COUNTDOWN -->
+                <section id="secHero" class="rounded-2xl bg-gradient-to-b from-[#4E0714] to-[#260309] border border-[#D4AF37]/50 p-3 sm:p-4 text-center relative overflow-hidden">
+                  <p class="text-[8px] sm:text-[10px] tracking-[0.2em] uppercase text-[#F7DF8B] font-semibold">
+                    ॥ श्री गणेशाय नमः ॥
+                  </p>
+                  <p class="text-[8px] sm:text-[9px] text-[#FDF8EE]/70 mt-1 leading-relaxed">
+                    With the heavenly blessings of<br />
+                    <span class="text-[#F7DF8B]/90">Late Smt. Savitri Devi &amp; Late Sri Harishchandra Rathore</span>
+                  </p>
+
+                  <div class="my-2 h-[1px] w-16 mx-auto bg-gradient-to-r from-transparent via-[#D4AF37]/60 to-transparent"></div>
+
+                  <p class="text-[8px] sm:text-[10px] text-[#FDF8EE]/85 leading-snug">
+                    <strong class="text-[#F7DF8B]">Smt. Sunita &amp; Sri Rajendra Singh Rathore</strong><br />
+                    cordially invite your gracious presence at the wedding of their beloved son
+                  </p>
+
+                  <h1 class="font-royal text-base sm:text-xl font-bold gold-gradient-text mt-2 leading-tight">
+                    Aarav Singh Rathore
+                  </h1>
+                  <span class="font-serif-elegant italic text-xs sm:text-sm text-[#F7DF8B] block my-0.5">&amp;</span>
+                  <h2 class="font-royal text-base sm:text-xl font-bold gold-gradient-text leading-tight">
+                    Meera Singhania
+                  </h2>
+                  <p class="text-[8px] sm:text-[10px] text-[#FDF8EE]/75 mt-1">
+                    (Daughter of Smt. Kavita &amp; Sri Mahendra Pratap Singhania, Udaipur)
+                  </p>
+
+                  <div class="mt-2.5 pt-2 border-t border-[#D4AF37]/25 text-[9px] sm:text-xs text-[#FDF8EE]/90">
+                    <span class="font-bold text-[#F7DF8B] block">Sunday, 20 December 2026 • 11:15 AM Muhurat</span>
+                    <span class="block text-[8px] sm:text-[10px] text-[#FDF8EE]/75 mt-0.5">The Royal Courtyard, Rambagh Palace, Jaipur</span>
+                  </div>
+
+                  <!-- Live Countdown Boxes -->
+                  <div class="grid grid-cols-4 gap-1 sm:gap-1.5 mt-2.5">
+                    <div class="rounded-xl bg-[#1A0206]/90 border border-[#D4AF37]/35 py-1.5">
+                      <span id="cdDays" class="font-royal text-xs sm:text-sm font-bold text-[#F7DF8B] block">32</span>
+                      <span class="text-[7px] sm:text-[8px] uppercase text-[#FDF8EE]/65">Days</span>
+                    </div>
+                    <div class="rounded-xl bg-[#1A0206]/90 border border-[#D4AF37]/35 py-1.5">
+                      <span id="cdHours" class="font-royal text-xs sm:text-sm font-bold text-[#F7DF8B] block">14</span>
+                      <span class="text-[7px] sm:text-[8px] uppercase text-[#FDF8EE]/65">Hrs</span>
+                    </div>
+                    <div class="rounded-xl bg-[#1A0206]/90 border border-[#D4AF37]/35 py-1.5">
+                      <span id="cdMins" class="font-royal text-xs sm:text-sm font-bold text-[#F7DF8B] block">45</span>
+                      <span class="text-[7px] sm:text-[8px] uppercase text-[#FDF8EE]/65">Mins</span>
+                    </div>
+                    <div class="rounded-xl bg-[#1A0206]/90 border border-[#D4AF37]/35 py-1.5">
+                      <span id="cdSecs" class="font-royal text-xs sm:text-sm font-bold text-[#F7DF8B] block">19</span>
+                      <span class="text-[7px] sm:text-[8px] uppercase text-[#FDF8EE]/65">Secs</span>
+                    </div>
+                  </div>
+                </section>
+
+                <!-- 1B. ROYAL WELCOME NOTE -->
+                <section class="rounded-2xl bg-[#38050E]/90 border border-[#D4AF37]/35 px-3 py-2.5 text-center">
+                  <p class="font-serif-elegant italic text-xs sm:text-sm text-[#F7DF8B] leading-snug">
+                    “Two souls, two heritage cities, and a lifetime of togetherness. Your blessings will make our sacred union truly complete.”
+                  </p>
+                </section>
+
+                <!-- 2. ROYAL CEREMONY ITINERARY TABS -->
+                <section id="secEvents" class="rounded-2xl bg-[#FFF9EE] text-[#260309] border-2 border-[#D4AF37] p-3 sm:p-4 shadow-lg">
+                  <div class="text-center">
+                    <span class="text-[8px] sm:text-[9px] uppercase tracking-[0.2em] text-[#8E6914] font-bold">Wedding Celebrations</span>
+                    <h2 class="font-royal text-sm sm:text-base font-bold text-[#4E0714]">Royal Itinerary</h2>
+                  </div>
+
+                  <!-- Event Selector Tabs -->
+                  <div class="grid grid-cols-4 gap-1 mt-2.5 bg-[#F2E6D0] p-1 rounded-xl">
+                    <button type="button" onclick="selectEvent(0)" id="evTab0"
+                      class="ev-tab py-1 rounded-lg text-[8px] sm:text-[10px] font-bold bg-[#4E0714] text-[#F7DF8B] transition">
+                      Mehendi
+                    </button>
+                    <button type="button" onclick="selectEvent(1)" id="evTab1"
+                      class="ev-tab py-1 rounded-lg text-[8px] sm:text-[10px] font-bold text-[#4E0714] transition">
+                      Sangeet
+                    </button>
+                    <button type="button" onclick="selectEvent(2)" id="evTab2"
+                      class="ev-tab py-1 rounded-lg text-[8px] sm:text-[10px] font-bold text-[#4E0714] transition">
+                      Pheras
+                    </button>
+                    <button type="button" onclick="selectEvent(3)" id="evTab3"
+                      class="ev-tab py-1 rounded-lg text-[8px] sm:text-[10px] font-bold text-[#4E0714] transition">
+                      Reception
+                    </button>
+                  </div>
+
+                  <!-- Active Event Details Card -->
+                  <div id="eventDetailCard" class="mt-2.5 rounded-xl bg-white border border-[#D4AF37]/45 p-2.5 sm:p-3 text-center transition-all">
+                    <span id="evBadge" class="inline-block px-2 py-0.5 rounded-full bg-[#4E0714]/10 text-[#4E0714] text-[8px] sm:text-[9px] font-bold uppercase tracking-wider">
+                      Day 1 • Saturday Afternoon
+                    </span>
+                    <h3 id="evTitle" class="font-royal text-xs sm:text-sm font-bold text-[#260309] mt-1">
+                      Royal Mehendi &amp; High Tea
+                    </h3>
+                    <p id="evTime" class="text-[9px] sm:text-xs font-semibold text-[#8E6914] mt-0.5">
+                      19 Dec 2026 • 1:00 PM Onwards
+                    </p>
+                    <p id="evVenue" class="text-[9px] sm:text-[11px] text-[#260309]/80 mt-0.5">
+                      Mughal Courtyard, Rambagh Palace
+                    </p>
+                    <div class="mt-1.5 pt-1.5 border-t border-[#D4AF37]/25">
+                      <span id="evDress" class="text-[8px] sm:text-[10px] font-semibold text-[#4E0714]">
+                        ✨ Dress Code: Marigold Yellow &amp; Emerald Ethnic
+                      </span>
+                    </div>
+                  </div>
+                </section>
+
+                <!-- 3. 1-TAP GOOGLE MAPS VENUE & HOSPITALITY CARD -->
+                <section id="secMaps" class="rounded-2xl bg-[#38050E] border border-[#D4AF37]/45 p-3 sm:p-3.5 text-center">
+                  <span class="text-[8px] sm:text-[9px] uppercase tracking-[0.2em] text-[#F7DF8B]/80">Venue &amp; Hospitality</span>
+                  <h2 class="font-royal text-xs sm:text-sm font-bold text-[#FDF8EE] mt-0.5">Rambagh Palace, Jaipur</h2>
+                  <p class="text-[8px] sm:text-[10px] text-[#FDF8EE]/75 mt-0.5 leading-snug">
+                    Bhawani Singh Rd, Rambagh, Jaipur, Rajasthan 302005
+                  </p>
+                  <p class="text-[8px] sm:text-[9px] text-[#F7DF8B] mt-1">
+                    🛎️ Guest Check-in: 12:00 PM • Desk: +91 98290 45120
+                  </p>
+
+                  <!-- Stylized Map Preview Box -->
+                  <div class="mt-2 rounded-xl h-14 sm:h-16 bg-[#1F2D27] border border-[#D4AF37]/35 relative overflow-hidden flex items-center justify-center">
+                    <div class="absolute inset-0 opacity-25" style="background-image: radial-gradient(#F7DF8B 1px, transparent 1px); background-size: 12px 12px;"></div>
+                    <div class="relative z-10 flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#260309]/90 border border-[#D4AF37] text-[8px] sm:text-[10px] text-[#F7DF8B] font-semibold">
+                      <span>📍</span>
+                      <span>26.8980° N, 75.8081° E</span>
+                    </div>
+                  </div>
+
+                  <a href="https://maps.google.com/?q=Rambagh+Palace+Jaipur" target="_blank" rel="noopener noreferrer"
+                    class="mt-2.5 w-full py-2 rounded-xl bg-gradient-to-r from-[#D4AF37] to-[#F7DF8B] text-[#260309] font-bold text-[10px] sm:text-xs flex items-center justify-center gap-1.5 shadow active:scale-95 transition">
+                    <span>🗺️</span>
+                    <span>Open 1-Tap Google Maps</span>
+                  </a>
+                </section>
+
+                <!-- 4. INTERACTIVE FLOATING LOTUS BLESSINGS POND -->
+                <section id="secPond" class="lotus-pond rounded-2xl border border-[#D4AF37]/50 p-3 sm:p-3.5 text-center">
+                  <span class="text-[8px] sm:text-[9px] uppercase tracking-[0.2em] text-[#F7DF8B]">Sacred Wishes</span>
+                  <h2 class="font-royal text-xs sm:text-sm font-bold text-[#FDF8EE] mt-0.5">Floating Lotus Pond</h2>
+
+                  <!-- Water Ripples -->
+                  <div class="pond-ripple top-1/3 left-1/4"></div>
+                  <div class="pond-ripple bottom-1/4 right-1/4" style="animation-delay: 2s;"></div>
+
+                  <!-- Floating Wishes Container -->
+                  <div id="pondWishesList" class="relative z-10 mt-2.5 space-y-1.5 max-h-32 overflow-y-auto pr-0.5 text-left">
+                    <div class="lotus-float rounded-xl bg-[#07211A]/85 border border-[#D4AF37]/35 px-2.5 py-1.5 flex items-start gap-2">
+                      <span class="text-sm leading-none mt-0.5">🪷</span>
+                      <div>
+                        <span class="text-[9px] sm:text-[10px] font-bold text-[#F7DF8B] block">Dr. Devendra &amp; Neeta Rathore</span>
+                        <span class="text-[8px] sm:text-[10px] text-[#FDF8EE]/85">Warmest blessings to Aarav &amp; Meera for a blissful married life!</span>
+                      </div>
+                    </div>
+                    <div class="lotus-float rounded-xl bg-[#07211A]/85 border border-[#D4AF37]/35 px-2.5 py-1.5 flex items-start gap-2" style="animation-delay: 1.2s;">
+                      <span class="text-sm leading-none mt-0.5">🌸</span>
+                      <div>
+                        <span class="text-[9px] sm:text-[10px] font-bold text-[#F7DF8B] block">Rohan &amp; Sneha Singhania</span>
+                        <span class="text-[8px] sm:text-[10px] text-[#FDF8EE]/85">Counting down the days to celebrate in Jaipur! ✨</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <button type="button" onclick="dropDemoLotusWish()"
+                    class="relative z-10 mt-2.5 w-full py-1.5 rounded-xl bg-[#D4AF37]/20 border border-[#D4AF37]/60 text-[#F7DF8B] text-[10px] sm:text-xs font-semibold hover:bg-[#D4AF37]/30 active:scale-95 transition">
+                    + Drop a Floating Lotus Wish 🪷
+                  </button>
+                </section>
+
+                <!-- 5. INTERACTIVE GUEST RSVP CARD -->
+                <section id="secRsvp" class="rounded-2xl bg-[#FFF9EE] text-[#260309] border-2 border-[#D4AF37] p-3 sm:p-3.5 text-left">
+                  <div class="text-center">
+                    <span class="text-[8px] sm:text-[9px] uppercase tracking-[0.2em] text-[#8E6914] font-bold">Kindly Respond by 5 Dec</span>
+                    <h2 class="font-royal text-xs sm:text-sm font-bold text-[#4E0714]">Guest RSVP</h2>
+                  </div>
+
+                  <div class="mt-2 space-y-1.5 text-[9px] sm:text-[11px]">
+                    <div class="rounded-lg bg-white border border-[#D4AF37]/40 px-2.5 py-1.5 flex justify-between">
+                      <span class="text-[#260309]/65">Guest Name:</span>
+                      <span class="font-bold text-[#260309]">Priya &amp; Rahul Verma</span>
+                    </div>
+                    <div class="rounded-lg bg-white border border-[#D4AF37]/40 px-2.5 py-1.5 flex justify-between">
+                      <span class="text-[#260309]/65">Events:</span>
+                      <span class="font-bold text-[#4E0714]">All 4 Celebrations (2 Guests)</span>
+                    </div>
+                  </div>
+
+                  <button type="button" id="rsvpConfirmBtn" onclick="toggleRsvpConfirm()"
+                    class="mt-2.5 w-full py-1.5 rounded-xl bg-[#114B3B] text-[#FDF8EE] text-[10px] sm:text-xs font-bold text-center shadow active:scale-95 transition">
+                    ✓ Joyfully Attending • Confirmed
+                  </button>
+                </section>
+
+                <!-- FOOTER -->
+                <footer class="text-center pt-1 pb-2">
+                  <p class="text-[8px] sm:text-[9px] text-[#F7DF8B]/80 uppercase tracking-widest">
+                    With Love • Rathore &amp; Singhania Families
+                  </p>
+                  <p class="text-[9px] sm:text-[10px] text-[#FDF8EE]/65 mt-0.5">
+                    Crafted by <span class="text-[#F7DF8B] font-semibold">InviteCraft Pro</span>
+                  </p>
+                </footer>
+
+              </main>
+            </div>
+
+            <!-- Mobile Home Indicator Pill -->
+            <div class="relative z-40 py-1.5 bg-[#260309] flex justify-center shrink-0">
+              <div class="w-20 sm:w-24 h-1 rounded-full bg-[#FDF8EE]/35"></div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT SIDE CALLOUTS (Visible on BOTH Mobile & Desktop!) -->
+      <aside id="rightPromoCol" class="flex flex-col gap-2 sm:gap-3.5 w-[56px] sm:w-[148px] md:w-[250px] shrink-0">
+        <!-- Badge 4: Floating Lotus Pond -->
+        <div class="promo-glass rounded-2xl p-2 sm:p-3.5 flex flex-col sm:flex-row items-center sm:items-start gap-1 sm:gap-2.5 text-center sm:text-left">
+          <span class="text-base sm:text-xl leading-none">🪷</span>
+          <div>
+            <h3 class="font-royal text-[8px] sm:text-xs md:text-sm font-bold text-[#F7DF8B] leading-tight">Lotus Pond</h3>
+            <p class="hidden sm:block text-[10px] md:text-xs text-[#FDF8EE]/80 mt-0.5 leading-snug">
+              Guests drop glowing floating blessings on your invite.
+            </p>
+          </div>
+        </div>
+
+        <!-- Badge 5: Live RSVP -->
+        <div class="promo-glass rounded-2xl p-2 sm:p-3.5 flex flex-col sm:flex-row items-center sm:items-start gap-1 sm:gap-2.5 text-center sm:text-left">
+          <span class="text-base sm:text-xl leading-none">💌</span>
+          <div>
+            <h3 class="font-royal text-[8px] sm:text-xs md:text-sm font-bold text-[#F7DF8B] leading-tight">Live RSVP</h3>
+            <p class="hidden sm:block text-[10px] md:text-xs text-[#FDF8EE]/80 mt-0.5 leading-snug">
+              Real-time countdown &amp; guest attendance tracker.
+            </p>
+          </div>
+        </div>
+
+        <!-- Badge 6: Plans / Free Demo CTA -->
+        <div class="promo-glass rounded-2xl sm:rounded-3xl p-2 sm:p-4 text-center sm:text-left">
+          <span class="text-[7px] sm:text-[10px] uppercase tracking-wider text-[#F7DF8B] font-bold block">
+            Plans
+          </span>
+          <span class="font-royal text-[9px] sm:text-sm md:text-base font-bold text-[#FDF8EE] block mt-0.5 leading-tight">
+            ₹499 • ₹799 • ₹999
+          </span>
+          <p class="hidden md:block text-xs text-[#FDF8EE]/80 mt-1.5">
+            Preview your own names &amp; wedding date live for FREE before paying.
+          </p>
+          <span class="mt-1.5 inline-block px-1.5 sm:px-2.5 py-0.5 sm:py-1 rounded-full bg-[#D4AF37] text-[#260309] text-[7px] sm:text-[10px] font-extrabold uppercase">
+            Free Demo
+          </span>
+        </div>
+      </aside>
+
+    </div>
+
+    <!-- BOTTOM PROMO BAR (Compact on Mobile) -->
+    <div id="bottomPromoStrip" class="w-full max-w-[356px] sm:max-w-[540px] md:hidden mt-2.5 promo-glass rounded-2xl px-3 py-1.5 flex items-center justify-between text-[10px]">
+      <span class="text-[#FDF8EE]/90">Plans: <strong class="text-[#F7DF8B]">₹499 • ₹799 • ₹999</strong></span>
+      <span class="text-[#F7DF8B] font-bold">@invitecraft.pro ✨</span>
+    </div>
+
+  </div>
+
+  <script>
+    /* =========================================================
+       PRE-FILLED WEDDING EVENTS DATA
+    ========================================================== */
+    const royalEvents = [
+      {
+        badge: "Day 1 • Saturday Afternoon",
+        title: "Royal Mehendi & High Tea",
+        time: "19 Dec 2026 • 1:00 PM Onwards",
+        venue: "Mughal Courtyard, Rambagh Palace",
+        dress: "✨ Dress Code: Marigold Yellow & Emerald Ethnic"
+      },
+      {
+        badge: "Day 1 • Saturday Evening",
+        title: "Starlight Sangeet & Sufi Night",
+        time: "19 Dec 2026 • 7:30 PM Onwards",
+        venue: "Jaipur Ballroom, Rambagh Palace",
+        dress: "✨ Dress Code: Royal Velvet & Jewel Tones"
+      },
+      {
+        badge: "Day 2 • Sunday Shubh Muhurat",
+        title: "Royal Baraat & Sacred Pheras",
+        time: "20 Dec 2026 • Baraat 9:30 AM • Pheras 11:15 AM",
+        venue: "Suryavanshi Mandap, Rambagh Palace",
+        dress: "✨ Dress Code: Traditional Crimson & Gold"
+      },
+      {
+        badge: "Day 2 • Sunday Grand Finale",
+        title: "Imperial Wedding Reception",
+        time: "20 Dec 2026 • 8:00 PM Onwards",
+        venue: "Naksha Bagh Lawns, Rambagh Palace",
+        dress: "✨ Dress Code: Imperial Silk & Black Tie"
+      }
+    ];
+
+    function selectEvent(index) {
+      const ev = royalEvents[index];
+      if (!ev) return;
+      document.getElementById('evBadge').textContent = ev.badge;
+      document.getElementById('evTitle').textContent = ev.title;
+      document.getElementById('evTime').textContent = ev.time;
+      document.getElementById('evVenue').textContent = ev.venue;
+      document.getElementById('evDress').textContent = ev.dress;
+
+      document.querySelectorAll('.ev-tab').forEach((btn, idx) => {
+        if (idx === index) {
+          btn.classList.add('bg-[#4E0714]', 'text-[#F7DF8B]');
+          btn.classList.remove('text-[#4E0714]');
+        } else {
+          btn.classList.remove('bg-[#4E0714]', 'text-[#F7DF8B]');
+          btn.classList.add('text-[#4E0714]');
+        }
+      });
+    }
+
+    let rsvpConfirmed = true;
+    function toggleRsvpConfirm() {
+      rsvpConfirmed = !rsvpConfirmed;
+      const btn = document.getElementById('rsvpConfirmBtn');
+      if (!btn) return;
+      if (rsvpConfirmed) {
+        btn.className = "mt-2.5 w-full py-1.5 rounded-xl bg-[#114B3B] text-[#FDF8EE] text-[10px] sm:text-xs font-bold text-center shadow active:scale-95 transition";
+        btn.textContent = "✓ Joyfully Attending • Confirmed";
+      } else {
+        btn.className = "mt-2.5 w-full py-1.5 rounded-xl bg-[#4E0714] text-[#F7DF8B] text-[10px] sm:text-xs font-bold text-center shadow active:scale-95 transition";
+        btn.textContent = "Tap to Confirm Attendance";
+      }
+    }
+
+    /* =========================================================
+       FLOATING LOTUS WISHES DEMO
+    ========================================================== */
+    const sampleWishes = [
+      { icon: "🪷", name: "Vikram & Anjali", msg: "May your journey together shine forever!" },
+      { icon: "🌺", name: "Kapoor Family", msg: "Sending warm blessings from Bengaluru ✨" },
+      { icon: "🪷", name: "Neha & Kabir", msg: "Can't wait to celebrate in Jaipur!" }
+    ];
+    let wishPointer = 0;
+
+    function dropDemoLotusWish() {
+      const container = document.getElementById('pondWishesList');
+      if (!container) return;
+      const item = sampleWishes[wishPointer % sampleWishes.length];
+      wishPointer++;
+
+      const card = document.createElement('div');
+      card.className = "lotus-float rounded-xl bg-[#0B3328] border border-[#F7DF8B]/60 px-2.5 py-1.5 flex items-start gap-2 transition-all duration-500";
+      card.innerHTML = `
+        <span class="text-sm leading-none mt-0.5">${item.icon}</span>
+        <div>
+          <span class="text-[9px] sm:text-[10px] font-bold text-[#F7DF8B] block">${item.name}</span>
+          <span class="text-[8px] sm:text-[10px] text-[#FDF8EE]/90">${item.msg}</span>
+        </div>
+      `;
+      container.prepend(card);
+    }
+
+    /* =========================================================
+       AUTO-PLAYING 3D DOOR UNFOLD & HANDS-FREE SHOWCASE TOUR
+    ========================================================== */
+    let tourTimers = [];
+
+    function clearTourTimers() {
+      tourTimers.forEach(t => clearTimeout(t));
+      tourTimers = [];
+    }
+
+    function setCaption(text) {
+      const el = document.getElementById('tourStepCaption');
+      if (el) el.textContent = text;
+    }
+
+    function playRoyalChime() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        if (ctx.state === 'suspended') {
+          ctx.resume().catch(() => {});
+        }
+        const notes = [523.25, 659.25, 783.99, 1046.5];
+        notes.forEach((freq, i) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, ctx.currentTime + i * 0.14);
+          gain.gain.setValueAtTime(0.001, ctx.currentTime + i * 0.14);
+          gain.gain.exponentialRampToValueAtTime(0.08, ctx.currentTime + i * 0.14 + 0.04);
+          gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + i * 0.14 + 1.1);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(ctx.currentTime + i * 0.14);
+          osc.stop(ctx.currentTime + i * 0.14 + 1.15);
+        });
+      } catch (e) {
+        // Ignore audio block if browser requires direct tap first
+      }
+    }
+
+    function smoothScrollPhoneTo(sectionId) {
+      const viewport = document.getElementById('phoneViewport');
+      const target = document.getElementById(sectionId);
+      if (!viewport || !target) return;
+      const offset = target.getBoundingClientRect().top - viewport.getBoundingClientRect().top + viewport.scrollTop - 8;
+      viewport.scrollTo({
+        top: Math.max(0, offset),
+        behavior: 'smooth'
+      });
+    }
+
+    function openPalaceDoors() {
+      const overlay = document.getElementById('doorOverlay');
+      if (!overlay || overlay.classList.contains('doors-open')) return;
+      overlay.classList.add('doors-open');
+      playRoyalChime();
+      setCaption("3D Palace Doors Unfolding...");
+
+      const hideTimer = setTimeout(() => {
+        overlay.classList.add('doors-hidden');
+        startShowcaseSequence();
+      }, 1550);
+      tourTimers.push(hideTimer);
+    }
+
+    function startShowcaseSequence() {
+      setCaption("Aarav & Meera • Royal Lineage & Countdown");
+
+      tourTimers.push(setTimeout(() => {
+        setCaption("Multi-Event Royal Itinerary");
+        smoothScrollPhoneTo('secEvents');
+        selectEvent(2);
+      }, 2200));
+
+      tourTimers.push(setTimeout(() => {
+        selectEvent(3);
+      }, 3900));
+
+      tourTimers.push(setTimeout(() => {
+        setCaption("1-Tap Google Maps & Hospitality");
+        smoothScrollPhoneTo('secMaps');
+      }, 5600));
+
+      tourTimers.push(setTimeout(() => {
+        setCaption("Interactive Floating Lotus Pond 🪷");
+        smoothScrollPhoneTo('secPond');
+        dropDemoLotusWish();
+      }, 7800));
+
+      tourTimers.push(setTimeout(() => {
+        setCaption("Live Guest RSVP Confirmation");
+        smoothScrollPhoneTo('secRsvp');
+      }, 10200));
+
+      tourTimers.push(setTimeout(() => {
+        setCaption("Starting at Just ₹499 • Free Demo ✨");
+        smoothScrollPhoneTo('secHero');
+      }, 12600));
+    }
+
+    /* Live Ticking Countdown Seconds */
+    let demoSecs = 19;
+    let demoMins = 45;
+    setInterval(() => {
+      demoSecs--;
+      if (demoSecs < 0) {
+        demoSecs = 59;
+        demoMins = demoMins > 0 ? demoMins - 1 : 59;
+      }
+      const secEl = document.getElementById('cdSecs');
+      const minEl = document.getElementById('cdMins');
+      if (secEl) secEl.textContent = String(demoSecs).padStart(2, '0');
+      if (minEl) minEl.textContent = String(demoMins).padStart(2, '0');
+    }, 1000);
+
+    /* =========================================================
+       HIDE TOP UI BAR FOR CLEAN REEL RECORDING
+    ========================================================== */
+    let reelModeHidden = false;
+    function toggleReelMode() {
+      reelModeHidden = !reelModeHidden;
+      const bar = document.getElementById('studioTopBar');
+      const toast = document.getElementById('reelToast');
+      if (reelModeHidden) {
+        bar.classList.add('opacity-0', 'pointer-events-none', '-translate-y-4');
+        toast.classList.remove('opacity-0');
+        setTimeout(() => toast.classList.add('opacity-0'), 2400);
+      } else {
+        bar.classList.remove('opacity-0', 'pointer-events-none', '-translate-y-4');
+      }
+    }
+
+    let lastTap = 0;
+    document.addEventListener('touchend', () => {
+      const now = Date.now();
+      if (now - lastTap < 320 && reelModeHidden) {
+        toggleReelMode();
+      }
+      lastTap = now;
+    });
+
+    document.addEventListener('dblclick', () => {
+      if (reelModeHidden) toggleReelMode();
+    });
+
+    window.addEventListener('load', () => {
+      tourTimers.push(setTimeout(() => {
+        openPalaceDoors();
+      }, 1500));
+    });
+  </script>
+</body>
+</html>
